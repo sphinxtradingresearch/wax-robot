@@ -1,0 +1,119 @@
+"""Command line for the Wax Whisperer robot.
+
+  python run.py tick              # the hourly job: approvals, making posts, preparing due posts in site/
+  python run.py publish-staged    # after site/ is on GitHub Pages: posts the prepared files to Instagram
+  python run.py sample            # make 1 sample carousel + 1 sample reel into samples/ (no posting)
+  python run.py chatid            # after messaging your Telegram bot, prints your chat id
+  python run.py check             # checks every secret and the Instagram connection
+  python run.py test-approval     # sends samples/test-post.jpg for approval and waits for her reply
+"""
+import random
+import sys
+
+from waxbot import captions, robot, telegram
+from waxbot.config import ROOT, load_config, secret
+from waxbot.ideas import IDEAS
+
+
+def sample():
+    """Makes one still image and one Reel in the high-end style into samples/ (nothing is posted)."""
+    cfg = load_config()
+    out = ROOT / "samples"
+    out.mkdir(exist_ok=True)
+    state = {"posts": [], "used_ideas": []}
+    for fmt, idea_id in (("image", "wax-vs-shave-vs-laser"), ("reel", "first-wax-5-steps")):
+        idea = next(i for i in IDEAS if i["id"] == idea_id)
+        words = captions.write_words(idea, fmt, cfg)
+        seed = random.randint(1, 10**6)
+        post = {"id": f"sample-{fmt}", "seed": seed, "words": words, "idea_id": idea_id, "style": "luxe",
+                "media": robot.choose_luxe_media(idea, fmt, state, random.Random(seed))}
+        print(f"{fmt}: photo from {post['media']['source']}")
+        if fmt == "image":
+            robot.QUEUE = out
+            print("  ", robot.render_image(post, cfg))
+        else:
+            robot.TMP = out / "work"
+            video, _ = robot.render_reel(post, cfg)
+            video.replace(out / video.name)
+            print("  ", out / video.name)
+        (out / f"sample-{fmt}-caption.txt").write_text(words["caption"], encoding="utf-8")
+
+
+def chatid():
+    for u in telegram.get_updates(0):
+        m = u.get("message") or {}
+        if m:
+            print("chat id:", m["chat"]["id"], "from", m["chat"].get("first_name"))
+
+
+def check():
+    import requests
+    from waxbot import instagram
+    ok = True
+    for name in ("IG_ACCESS_TOKEN", "TOKEN_KEY", "GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "GEMINI_API_KEY"):
+        print(f"{name:20s}", "set" if secret(name, required=False) else "MISSING")
+    try:
+        r = requests.get(f"{instagram.api()}/me", params={"fields": "user_id,username",
+                         "access_token": instagram.token()}, timeout=30).json()
+        print("Instagram:", r)
+        ok = "username" in r
+    except Exception as e:  # noqa: BLE001
+        print("Instagram check failed:", e)
+        ok = False
+    from waxbot import channel
+    channel.get().send_text("Hello from the Wax Whisperer robot. Setup check worked!")
+    sys.exit(0 if ok else 1)
+
+
+def test_approval(image="samples/test-post.jpg", wait_minutes=15):
+    """Sends one finished post for approval (email or Telegram, per config.yaml), waits for her
+    reply, and reports the result. Nothing is posted to Instagram."""
+    import time
+    from waxbot import channel
+    cfg = load_config()
+    c = channel.get(cfg)
+    if not c.enabled():
+        sys.exit("Approval channel secrets are missing (GMAIL_ADDRESS / GMAIL_APP_PASSWORD, or the Telegram ones).")
+    state = {"telegram_offset": 0, "email_seen": []}
+    c.poll(state)                                    # mark older messages as already seen
+    body = ("CAPTION:\nSmooth for weeks, not days. Gentle, calm waxing in Langley.\n\n" + captions.cta_text(cfg)
+            + "\n\n(TEST - nothing will be posted to Instagram.)")
+    c.send_post("test", [ROOT / image], False, "TEST - approval check", body, ["a", "s", "r"])
+    deadline = time.time() + wait_minutes * 60
+    print(f"Sent by {c.name}. Waiting up to {wait_minutes} minutes for her reply...")
+    while time.time() < deadline:
+        for ev in c.poll(state):
+            if ev.get("kind") == "action" and ev.get("post_id") == "test":
+                result = {"a": "APPROVED", "s": "SKIPPED", "r": "REDO"}[ev["action"]]
+                c.ack(ev, f"Got it: {result.lower()}")
+                c.send_text(f"Test passed: the robot received your reply ({result}). Approvals are working.")
+                print(f"RESULT: {result}")
+                return
+        time.sleep(20)
+    print("RESULT: no reply received in time")
+    sys.exit(1)
+
+
+def needs_voice():
+    """Prints 'true' when this run will make a new Reel that should get her cloned voice,
+    so the workflow only installs the (large) voice cloner when it is actually needed."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from waxbot import state as st
+    cfg = load_config()
+    has_sample = any((ROOT / "voice" / f"reference{e}").exists() for e in (".wav", ".m4a", ".mp3", ".aac", ".ogg"))
+    if str(cfg["reels"].get("voiceover", "off")).lower() != "clone" or not has_sample:
+        print("false")
+        return
+    state = st.load()
+    now = datetime.now(ZoneInfo(cfg["timezone"]))
+    taken = {p["slot_time"] for p in state["posts"] if p["status"] not in ("skipped", "replaced")}
+    upcoming_reel = any(fmt == "reel" and dt.isoformat() not in taken
+                        for _, dt, fmt in robot.upcoming_slots(cfg, state, now))
+    print("true" if upcoming_reel else "false")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
+    {"tick": robot.tick, "publish-staged": robot.publish_staged, "sample": sample, "chatid": chatid,
+     "check": check, "test-approval": test_approval, "needs-voice": needs_voice}[cmd]()

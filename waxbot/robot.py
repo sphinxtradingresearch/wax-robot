@@ -1,0 +1,570 @@
+"""The robot's hourly routine:
+1. read her taps/commands from Telegram
+2. make posts for the next 7 days of slots and send each one to her phone
+3. publish anything that is due (approved, or automatic once she chooses AUTO)
+4. once a week, read each post's reach and learn her best posting times
+"""
+import os
+import random
+import shutil
+import statistics
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import requests
+
+from . import captions, channel, graphics, instagram, luxe, photosource, reels, specials, state as st, voice
+from .config import ROOT, load_config
+from .ideas import IDEAS, pick_idea
+
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+QUEUE = ROOT / "queue"          # previews (not stored in the repository)
+SITE = ROOT / "site"            # files published on GitHub Pages for Instagram to fetch
+TMP = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "waxbot"
+_CH = None
+
+
+def ch():
+    """The approval channel (email or Telegram, from config.yaml)."""
+    global _CH
+    if _CH is None:
+        _CH = channel.get()
+    return _CH
+
+
+# ---------------------------------------------------------------- helpers
+def now_local(cfg) -> datetime:
+    return datetime.now(ZoneInfo(cfg["timezone"]))
+
+
+def nice_time(iso: str) -> str:
+    dt = datetime.fromisoformat(iso)
+    return dt.strftime("%a %b %-d, %-I:%M %p")
+
+
+def slot_time(cfg, state, idx: int) -> str:
+    return state["slot_overrides"].get(str(idx), cfg["schedule"]["slots"][idx]["time"])
+
+
+def upcoming_slots(cfg, state, now: datetime):
+    tz = ZoneInfo(cfg["timezone"])
+    for d in range(cfg["schedule"]["days_ahead"] + 1):
+        day = (now + timedelta(days=d)).date()
+        for idx, slot in enumerate(cfg["schedule"]["slots"]):
+            if DAYS[day.weekday()] != slot["day"].lower()[:3]:
+                continue
+            hh, mm = map(int, slot_time(cfg, state, idx).split(":"))
+            dt = datetime(day.year, day.month, day.day, hh, mm, tzinfo=tz)
+            if dt > now:
+                yield idx, dt, slot["format"]
+
+
+def recently_used_media(state) -> list[str]:
+    names = []
+    for p in state["posts"][-12:]:
+        m = p.get("media", {})
+        names += [Path(x).name for x in m.get("photos", [])]
+        if m.get("clip"):
+            names.append(Path(m["clip"]).name)
+    return names
+
+
+def media_base_url() -> str:
+    base = os.environ.get("MEDIA_BASE_URL")
+    if base:
+        return base.rstrip("/") + "/"
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        raise RuntimeError("Set MEDIA_BASE_URL (or run inside GitHub Actions)")
+    owner, name = repo.split("/", 1)
+    return f"https://{owner.lower()}.github.io/{name}/"
+
+
+# ---------------------------------------------------------------- making posts
+def render_carousel(post, cfg) -> list[str]:
+    folder = QUEUE / post["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    words, photos = post["words"], [ROOT / p for p in post["media"]["photos"]]
+    files = [graphics.render("cover", words["hook"], cfg, folder / "01.jpg",
+                             photo=photos[0] if photos else None, seed=post["seed"])]
+    n = len(words["slides"])
+    for i, line in enumerate(words["slides"], start=1):
+        files.append(graphics.render("slide", line, cfg, folder / f"{i + 1:02d}.jpg",
+                                     photo=photos[i] if len(photos) > i else None,
+                                     step=(i, n), seed=post["seed"] + i))
+    files.append(graphics.render("cta", cfg["business"]["booking_cta"], cfg,
+                                 folder / f"{len(files) + 1:02d}.jpg",
+                                 photo=photos[-1] if photos else None, seed=post["seed"] + 99))
+    return [str(f.relative_to(ROOT)) for f in files]
+
+
+def render_reel(post, cfg) -> tuple[Path, bool]:
+    """Builds the Reel video (also rebuilt identically at posting time; videos are not stored)."""
+    work = TMP / post["id"]
+    shutil.rmtree(work, ignore_errors=True)
+    idea = post.get("custom_idea") or next(i for i in IDEAS if i["id"] == post["idea_id"])
+    vfile, ai_voice = voice.voice_for(post, idea, post["words"], cfg, work)
+    m = post["media"]
+    if post.get("style") == "luxe":
+        bg = ROOT / (m.get("clip") or m.get("photo") or "")
+        music = ROOT / m["music"] if m.get("music") and (ROOT / m["music"]).exists() else None
+        out = luxe.build_reel(bg if bg.is_file() else None, post["words"], cfg, work, work / f"{post['id']}.mp4",
+                              music=music, voice=vfile, seed=post["seed"])
+        return out, ai_voice
+    return reels.build_reel(post, cfg, work, vfile), ai_voice
+
+
+def render_image(post, cfg) -> list[str]:
+    out = QUEUE / post["id"] / "01.jpg"
+    p = post["media"].get("photo")
+    luxe.compose_image(ROOT / p if p else None, post["words"], cfg, out)
+    return [str(out.relative_to(ROOT))]
+
+
+def choose_luxe_media(idea, fmt, state, rnd) -> dict:
+    """Her own photo/clip first, then a generated photo (Gemini, then free fallbacks), plus music."""
+    recent = recently_used_media(state)
+    media = {"photo": None, "clip": None, "music": None, "source": "design"}
+    tracks = sorted(p for p in (ROOT / "music").glob("*") if p.suffix.lower() in reels.AUDIO_EXT)
+    if fmt == "reel" and idea.get("clip_path") and (ROOT / idea["clip_path"]).exists():  # her video for this idea
+        media.update(clip=idea["clip_path"], source="own", photos=[], ai_images=False,
+                     ai_video=bool(idea.get("ai_video")), clip_has_voice=reels._has_audio(ROOT / idea["clip_path"]),
+                     music=str(rnd.choice(tracks).relative_to(ROOT)) if tracks else None)
+        return media
+    if idea.get("photo_path") and (ROOT / idea["photo_path"]).exists():      # her own photo for this idea
+        media.update(photo=idea["photo_path"], source="own", ai_images=False, photos=[idea["photo_path"]])
+        tracks = sorted(p for p in (ROOT / "music").glob("*") if p.suffix.lower() in reels.AUDIO_EXT)
+        media["music"] = str(rnd.choice(tracks).relative_to(ROOT)) if tracks else None
+        return media
+    clips = []
+    if fmt == "reel":
+        pool = reels.list_clips(idea.get("clip"))
+        if idea["pillar"] in ("meet", "calm", "offer", "aftercare"):
+            pool += reels.list_clips("ai")                # AI videos of her (clips/ai/)
+        clips = [c for c in pool if c.name not in recent]
+    own = graphics.choose_photos(idea.get("photo"), 1, recent)
+    if clips:
+        pick = rnd.choice(clips)
+        media.update(clip=str(pick.relative_to(ROOT)), source="own", ai_video=pick.parent.name == "ai",
+                     clip_has_voice=reels._has_audio(pick))
+    elif own and (own[0].name not in recent or idea.get("photo") == "results"):
+        media.update(photo=str(own[0].relative_to(ROOT)), source="own")
+    else:
+        path, src = photosource.fetch(idea, fmt, rnd)
+        if path:
+            media.update(photo=str(path), source=src)
+        elif own:
+            media.update(photo=str(own[0].relative_to(ROOT)), source="own")
+    tracks = sorted(p for p in (ROOT / "music").glob("*") if p.suffix.lower() in reels.AUDIO_EXT)
+    if tracks:
+        media["music"] = str(rnd.choice(tracks).relative_to(ROOT))
+    media["ai_images"] = media["source"] in ("gemini", "ai")
+    media["photos"] = [media["photo"]] if media["photo"] else []
+    return media
+
+
+def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = frozenset(),
+              idea_override: dict | None = None) -> dict:
+    idea = idea_override or pick_idea(state, cfg)
+    if not idea_override and idea["id"] in avoid:        # "remake" asked for something different
+        state["used_ideas"].append(idea["id"])
+        idea = pick_idea(state, cfg)
+    words = captions.write_words(idea, fmt, cfg)
+    seed = random.randint(1, 10**6)
+    n_scenes = len(words["slides"]) + 2
+    post = {
+        "id": f"{dt:%Y%m%d-%H%M}-{idea['id']}",
+        "slot_index": idx, "slot_time": dt.isoformat(), "slot_hhmm": f"{dt:%H:%M}",
+        "format": fmt, "idea_id": idea["id"], "pillar": idea["pillar"],
+        "words": words, "seed": seed, "status": "new", "errors": 0,
+        "style": "luxe" if fmt in ("image", "reel") else "classic",
+        "media": (choose_luxe_media(idea, fmt, state, random.Random(seed)) if fmt in ("image", "reel")
+                  else reels.pick_media(idea, n_scenes, recently_used_media(state), random.Random(seed))),
+        "created": datetime.now(ZoneInfo(cfg["timezone"])).isoformat(),
+    }
+    if fmt == "reel" and str(cfg["reels"].get("voiceover", "off")).lower() == "clone" \
+            and not post["media"].get("clip_has_voice") and voice.clone_available() \
+            and random.Random(seed).random() < float(cfg["reels"].get("voiceover_share", 0.5)):
+        post["voice"] = "clone"
+    if idea.get("custom"):
+        post["custom_idea"] = idea
+        post["id"] = f"{dt:%Y%m%d-%H%M}-{idea['id']}-{seed % 1000}"
+    else:
+        state["used_ideas"].append(idea["id"])
+    state["posts"].append(post)
+
+    if fmt == "carousel":
+        post["files"] = render_carousel(post, cfg)
+        preview, is_video = [ROOT / f for f in post["files"]], False
+    elif fmt == "image":
+        post["files"] = render_image(post, cfg)
+        preview, is_video = [ROOT / f for f in post["files"]], False
+    else:
+        video, ai_voice = render_reel(post, cfg)
+        post["ai_likeness"] = ai_voice
+        preview, is_video = [video], True
+
+    auto = st.auto_mode(state, cfg) and not idea.get("custom")     # her ideas always need a YES
+    post["status"] = "scheduled" if auto else "pending"
+    head = f"{'Scheduled' if auto else 'Needs your OK'}: {nice_time(post['slot_time'])} ({fmt})"
+    if idea.get("custom"):
+        kind = "Special post" if idea["id"].startswith("special") else "Your idea"
+        head = f"{kind}, ready for your OK: {nice_time(post['slot_time'])} ({fmt})"
+    elif not auto:
+        n, rate = st.approval_stats(state, cfg)
+        if n:
+            head += f"  (approval rate so far: {rate:.0%} of {n})"
+    note = "" if words.get("ai_text") else "\n(written from the built-in template)"
+    src = post["media"].get("source")
+    if src in ("gemini", "ai"):
+        note += "\n(AI photo - Instagram will show its 'AI info' label)"
+    if post["media"].get("ai_video"):
+        note += "\n(AI video of you - Instagram will show its 'AI info' label)"
+    if post.get("voice") == "clone":
+        note += "\n(Voiceover in your AI-cloned voice - Instagram will show its 'AI info' label)"
+    elif src == "design":
+        note += f"\nNo photo available - add some to photos/{idea.get('photo') or 'studio'}."
+    actions = ["s", "r"] if auto else ["a", "s", "r"]
+    ch().send_post(post["id"], preview, is_video, head, f"CAPTION:\n{words['caption']}{note}", actions)
+    return post
+
+
+def ensure_queue(cfg, state, now):
+    # 1) dated specials (calendar + emailed ideas with a date) take over that day's time slot
+    for spec in specials.due(state, cfg, now):
+        day = spec["date"]
+        slots = [dt for _, dt, _ in upcoming_slots(cfg, state, now - timedelta(days=1)) if dt.date().isoformat() == day]
+        dt = specials.when(spec, cfg, [f"{d:%H:%M}" for d in slots])
+        if dt <= now:
+            state["specials_done"].append(spec["key"])
+            continue
+        for p in state["posts"]:                       # the regular post at that time steps aside
+            if p["slot_time"] == dt.isoformat() and p["status"] in ("pending", "approved", "scheduled") \
+                    and not p.get("custom_idea"):
+                p["status"] = "replaced"
+        make_post(cfg, state, -1, dt, spec.get("format") or "image", idea_override=spec["idea"])
+        state["specials_done"].append(spec["key"])
+
+    # 2) regular slots (her queued ideas first)
+    taken = {p["slot_time"] for p in state["posts"] if p["status"] not in ("skipped", "replaced")}
+    skipped = {p["slot_time"] for p in state["posts"] if p["status"] == "skipped"}
+    for idx, dt, fmt in upcoming_slots(cfg, state, now):
+        iso = dt.isoformat()
+        if iso in taken or iso in skipped:
+            continue
+        try:
+            queued = state.setdefault("idea_queue", [])
+            if queued:
+                item = queued.pop(0)
+                make_post(cfg, state, idx, dt, item.get("format") or fmt, idea_override=item["idea"])
+            else:
+                make_post(cfg, state, idx, dt, fmt)
+        except Exception as e:  # noqa: BLE001
+            ch().send_text(f"Could not make the post for {nice_time(iso)}: {e}")
+            raise
+
+
+def take_idea(cfg, state, now, ev):
+    """She emailed an IDEA: make it now in the next slot that isn't approved yet, or keep it for later."""
+    stamp = now.strftime("%Y%m%d%H%M%S")
+    item = specials.parse_idea_email(ev.get("text", ""), ev.get("attachments", []), stamp)
+    if item.get("date"):
+        state.setdefault("dated_ideas", []).append(item)
+        ch().send_text(f"Got your idea for {item['date']}. I'll make it about a week before and send it "
+                       f"to you for a YES.\n\n\"{item['idea']['brief'][:200]}\"")
+        return
+    soonest = now + timedelta(hours=24)
+    for p in sorted(state["posts"], key=lambda p: p["slot_time"]):
+        if p["status"] in ("pending", "scheduled") and not p.get("custom_idea") \
+                and datetime.fromisoformat(p["slot_time"]) > soonest:
+            p["status"] = "replaced"
+            dt = datetime.fromisoformat(p["slot_time"])
+            make_post(cfg, state, p["slot_index"], dt, item.get("format") or p["format"], idea_override=item["idea"])
+            return
+    state.setdefault("idea_queue", []).append(item)
+    ch().send_text("Got your idea - every slot this week is already approved, so I'll use it for the next "
+                   "open slot and send it to you for a YES.")
+
+
+# ---------------------------------------------------------------- her taps
+def _record(state, post, action, now):
+    if post.get("_counted"):
+        return
+    post["_counted"] = True
+    state.setdefault("decisions", []).append({"post": post["id"], "action": action, "at": now.isoformat()})
+
+
+def check_mode_gate(cfg, state, now):
+    """After 50+ answered posts at 90%+ YES, ask her: fully automatic, or keep approving (check in again later)."""
+    if st.auto_mode(state, cfg) or state.get("mode_question_open"):
+        return
+    nxt = state.get("next_checkin")
+    if nxt and now < datetime.fromisoformat(nxt):
+        return
+    n, rate = st.approval_stats(state, cfg)
+    need, min_rate = cfg["approval"].get("auto_after_posts", 50), cfg["approval"].get("auto_min_rate", 0.9)
+    if n < need or rate < min_rate:
+        return
+    days = cfg["approval"].get("default_checkin_days", 30)
+    ch().send_text(
+        f"Great news - you've approved {rate:.0%} of the last {n} posts, so the robot has reached a "
+        f"{int(min_rate * 100)}% approval rating.\n\n"
+        "Do you want it to post fully automatically from now on, or keep final approval?\n\n"
+        "Reply with one of:\n"
+        "   AUTO     - post automatically (you still get every post by email first and can reply SKIP or REDO)\n"
+        f"   KEEP {days}  - keep approving every post; I'll ask again in {days} days (any number of days works)\n\n"
+        "You can switch back any time: email MANUAL to go back to approving, or AUTO to go automatic.",
+        subject="[WW mode] 90% approval reached - fully automatic or keep approving?")
+    state["mode_question_open"] = True
+
+
+def set_mode(cfg, state, now, answer):
+    words = answer.lower().split()
+    c = ch()
+    if words and words[0] in ("auto", "automatic", "yes"):
+        state.update(mode="auto", mode_question_open=False, next_checkin=None)
+        for p in state["posts"]:
+            if p["status"] == "pending" and not p.get("custom_idea"):
+                p["status"] = "scheduled"
+        c.send_text("Fully automatic is on. You'll still get every post by email ahead of time and can reply "
+                    "SKIP or REDO. Your own ideas and special-day posts still wait for your YES. "
+                    "Email MANUAL any time to go back to approving every post.")
+    elif words and words[0] in ("keep", "manual", "no"):
+        days = next((int(w) for w in words if w.isdigit()), cfg["approval"].get("default_checkin_days", 30))
+        state.update(mode="approval", mode_question_open=False,
+                     next_checkin=(now + timedelta(days=days)).isoformat())
+        c.send_text(f"Got it - you'll keep final approval on every post. I'll check in again in {days} days.")
+
+
+def handle_updates(cfg, state):
+    c = ch()
+    now = now_local(cfg)
+    for ev in c.poll(state):
+        if ev["kind"] == "mode":
+            set_mode(cfg, state, now, ev["answer"])
+            continue
+        if ev["kind"] == "action":
+            post = st.find_post(state, ev["post_id"])
+            if not post or post["status"] not in ("pending", "scheduled", "approved"):
+                c.ack(ev, "Already handled")
+                continue
+            when = nice_time(post["slot_time"])
+            needed_ok = post["status"] == "pending"
+            if ev["action"] == "a":
+                if not needed_ok:
+                    c.ack(ev, "Already scheduled")
+                    continue
+                post["status"] = "approved"
+                state["approved_count"] += 1
+                _record(state, post, "a", now)
+                n, rate = st.approval_stats(state, cfg)
+                c.ack(ev, "Approved")
+                if c.name == "email":
+                    c.send_text(f"Approved: {when} is scheduled. (approval rate {rate:.0%} of {n})")
+            elif ev["action"] == "s":
+                post["status"] = "skipped"
+                if needed_ok:
+                    _record(state, post, "s", now)
+                c.ack(ev, "Skipped - that slot stays empty")
+                if c.name == "email":
+                    c.send_text(f"Skipped: nothing will post on {when}.")
+            elif ev["action"] == "r":
+                post["status"] = "replaced"
+                if needed_ok:
+                    _record(state, post, "r", now)
+                c.ack(ev, "Making a new one...")
+                dt = datetime.fromisoformat(post["slot_time"])
+                make_post(cfg, state, post["slot_index"], dt, post["format"], avoid={post["idea_id"]},
+                          idea_override=post.get("custom_idea"))
+        elif ev["kind"] == "idea":
+            take_idea(cfg, state, now, ev)
+        elif ev["kind"] == "command":
+            if ev["cmd"] == "pause":
+                state["paused"] = True
+                c.send_text("Paused. Nothing will post until you send RESUME.")
+            elif ev["cmd"] == "resume":
+                state["paused"] = False
+                c.send_text("Back on. Next posts will go out as scheduled.")
+            elif ev["cmd"] in ("auto", "manual"):
+                set_mode(cfg, state, now, ev["cmd"])
+            elif ev["cmd"] == "status":
+                nxt = [p for p in state["posts"] if p["status"] in ("pending", "approved", "scheduled")]
+                lines = [f"{nice_time(p['slot_time'])}: {p['format']} - {p['status']}" for p in nxt[:8]]
+                n, rate = st.approval_stats(state, cfg)
+                mode = "fully automatic" if st.auto_mode(state, cfg) else "you approve every post"
+                c.send_text(f"Status - {mode}{' (PAUSED)' if state['paused'] else ''}\n"
+                            f"Approval rate: {rate:.0%} of the last {n} posts\n\n" + "\n".join(lines))
+    check_mode_gate(cfg, state, now)
+
+
+# ---------------------------------------------------------------- publishing
+def stage_due(cfg, state, now):
+    """Step 1 of posting (runs inside 'tick'): render every due, approved post into site/ so the
+    workflow can put it on GitHub Pages, where Instagram fetches it in step 2 (publish_staged)."""
+    grace = timedelta(hours=cfg["approval"]["late_grace_hours"])
+    shutil.rmtree(SITE, ignore_errors=True)
+    for post in state["posts"]:
+        if post["status"] not in ("pending", "approved", "scheduled", "staged"):
+            continue
+        due = datetime.fromisoformat(post["slot_time"])
+        if due > now:
+            continue
+        if now - due > (grace if post["status"] == "pending" else max(grace, timedelta(hours=48))):
+            why = "approved" if post["status"] == "pending" else "published"
+            post["status"] = "expired"
+            ch().send_text(f"Missed: the post for {nice_time(post['slot_time'])} was not {why} in time.")
+            continue
+        if post["status"] == "pending" or state["paused"]:
+            continue
+        try:
+            folder = SITE / post["id"]
+            folder.mkdir(parents=True, exist_ok=True)
+            if post["format"] == "image":
+                p = post["media"].get("photo")
+                luxe.compose_image(ROOT / p if p else None, post["words"], cfg, folder / "01.jpg")
+                files = ["01.jpg"]
+            elif post["format"] == "carousel":
+                old_q = globals()["QUEUE"]
+                globals()["QUEUE"] = SITE
+                files = [Path(f).name for f in render_carousel(post, cfg)]
+                globals()["QUEUE"] = old_q
+            else:
+                video, ai_voice = render_reel(post, cfg)
+                post["ai_likeness"] = ai_voice
+                shutil.copy(video, folder / "reel.mp4")
+                files = ["reel.mp4"]
+            post["site_files"] = [f"{post['id']}/{f}" for f in files]
+            post["status"] = "staged"
+        except Exception as e:  # noqa: BLE001
+            post["errors"] = post.get("errors", 0) + 1
+            if post["errors"] >= 3:
+                post["status"] = "failed"
+            ch().send_text(f"Problem preparing {nice_time(post['slot_time'])} (try {post['errors']} of 3): {str(e)[:300]}")
+
+
+def publish_staged(cfg=None, state=None):
+    """Step 2 of posting (run after GitHub Pages is updated): Instagram fetches the files and posts them."""
+    own_state = state is None
+    cfg = cfg or load_config()
+    state = state or st.load()
+    instagram.use_state(state)
+    now = now_local(cfg)
+    try:
+        for post in [p for p in state["posts"] if p["status"] == "staged"]:
+            urls = [media_base_url() + f for f in post.get("site_files", [])]
+            live = False
+            for _ in range(18):                          # wait up to ~3 minutes for Pages to go live
+                if urls and requests.head(urls[0], timeout=20).status_code == 200:
+                    live = True
+                    break
+                time.sleep(10)
+            if not live:
+                continue                                  # stays staged; tried again next hour
+            label = ((post["media"].get("ai_images", False) or post.get("ai_likeness", False)
+                      or post["media"].get("ai_video", False) or post.get("voice") == "clone")
+                     and cfg["ai"].get("label_ai_likeness", True))
+            try:
+                cap = post["words"]["caption"]
+                if post["format"] == "image":
+                    media_id = instagram.publish_image(urls[0], cap, ai_label=label)
+                elif post["format"] == "carousel":
+                    media_id = instagram.publish_carousel(urls, cap, ai_label=label)
+                else:
+                    media_id = instagram.publish_reel(urls[0], cap, ai_label=label)
+                post.update(status="published", ig_media_id=media_id, published_at=now.isoformat(),
+                            permalink=instagram.permalink(media_id))
+                ch().send_text(f"Posted: {post['words'].get('h1', '')} {post['words'].get('h2', '')}\n"
+                               f"{post.get('permalink') or ''}")
+            except Exception as e:  # noqa: BLE001
+                post["errors"] = post.get("errors", 0) + 1
+                if post["errors"] >= 3:
+                    post["status"] = "failed"
+                ch().send_text(f"Problem posting {nice_time(post['slot_time'])} "
+                               f"(try {post['errors']} of 3): {str(e)[:300]}")
+    finally:
+        if own_state:
+            st.save(state)
+
+
+# ---------------------------------------------------------------- learning best times
+def learn(cfg, state, now):
+    last = state.get("last_learn")
+    if last and now - datetime.fromisoformat(last) < timedelta(days=7):
+        return
+    state["last_learn"] = now.isoformat()
+    for p in state["posts"]:
+        if p["status"] == "published" and "reach" not in p:
+            if now - datetime.fromisoformat(p["published_at"]) > timedelta(days=3):
+                r = instagram.reach(p["ig_media_id"])
+                if r is not None:
+                    p["reach"] = r
+    measured = [p for p in state["posts"] if "reach" in p and p.get("slot_index", -1) >= 0]
+    if len(measured) < cfg["schedule"]["learn_after_posts"]:
+        return
+    last_swap = state.get("last_swap")
+    if last_swap and now - datetime.fromisoformat(last_swap) < timedelta(days=28):
+        return
+    recent = measured[-32:]
+    overall = statistics.median(p["reach"] for p in recent)
+    by_slot = {}
+    for p in recent:
+        if p["slot_hhmm"] == slot_time(cfg, state, p["slot_index"]):
+            by_slot.setdefault(p["slot_index"], []).append(p["reach"])
+    scored = {i: statistics.median(v) for i, v in by_slot.items() if len(v) >= 3}
+    if not scored:
+        return
+    worst = min(scored, key=scored.get)
+    if scored[worst] >= 0.8 * overall:
+        return                                            # every slot is pulling its weight
+    tried = state.setdefault("tried_times", {}).setdefault(str(worst), [])
+    current = slot_time(cfg, state, worst)
+    tried.append(current)
+    untried = [t for t in cfg["schedule"]["candidate_times"] if t not in tried]
+    if untried:
+        new = untried[0]
+    else:                                                  # all tried: keep the best one seen
+        seen = {}
+        for p in measured:
+            if p["slot_index"] == worst:
+                seen.setdefault(p["slot_hhmm"], []).append(p["reach"])
+        new = max(seen, key=lambda t: statistics.median(seen[t]))
+    if new != current:
+        state["slot_overrides"][str(worst)] = new
+        state["last_swap"] = now.isoformat()
+        day = cfg["schedule"]["slots"][worst]["day"]
+        ch().send_text(f"Learning: {day} {current} posts reach fewer people "
+                           f"({int(scored[worst])} vs {int(overall)} typical). Trying {day} {new} next.")
+
+
+# ---------------------------------------------------------------- cleanup + main
+def cleanup(state, now):
+    for p in state["posts"]:
+        if p["status"] in ("published", "skipped", "replaced", "expired", "failed") and p.get("files"):
+            if now - datetime.fromisoformat(p["slot_time"]) > timedelta(days=3):
+                shutil.rmtree(QUEUE / p["id"], ignore_errors=True)
+                p["files_removed"] = True
+    state["posts"] = state["posts"][-400:]
+
+
+def tick():
+    cfg = load_config()
+    state = st.load()
+    now = now_local(cfg)
+    try:
+        instagram.use_state(state)
+        try:
+            msg = instagram.refresh_token(state)
+            if msg and not state.get("warned_token"):
+                ch().send_text(msg)
+                state["warned_token"] = True
+        except Exception as e:  # noqa: BLE001
+            ch().send_text(f"Could not renew the Instagram login: {str(e)[:200]}")
+        handle_updates(cfg, state)
+        stage_due(cfg, state, now)
+        ensure_queue(cfg, state, now)
+        learn(cfg, state, now)
+        cleanup(state, now)
+    finally:
+        st.save(state)

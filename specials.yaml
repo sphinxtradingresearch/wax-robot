@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+#  Special-day posts. The robot makes each one about a week ahead and emails it
+#  to her for a YES (these ALWAYS need her approval). On that day it replaces the
+#  regular post at the same time slot.
+#
+#  date:        the day it posts (YYYY-MM-DD)
+#  time:        optional "HH:MM" (otherwise that day's regular slot, or 10:00)
+#  format:      image or reel
+#  idea:        what the post is about, in plain words. Include any offer EXACTLY
+#               as she wants it - the robot never invents prices or discounts.
+#  headline:    optional "upright line / italic line", e.g. "Smooth for / Valentine's."
+#  photo_scene: optional description for the AI photo
+#  photo:       optional photo file in the repo, e.g. photos/specials/vday.jpg
+#  enabled:     false to keep an entry but skip it
+#
+#  Edit freely - add, delete or change any of these.
+# ---------------------------------------------------------------------------
+
+- date: 2026-12-14
+  format: image
+  idea: Holiday gift cards are available for any amount - the easiest gift for anyone who loves a little self-care. Buy one when you book or ask in a DM.
+  headline: The gift / of smooth.
+  photo_scene: An elegant cream gift card with a thin gold ribbon on a linen tray beside pine sprigs, dried oranges and a lit candle, cozy holiday light.
+
+- date: 2026-12-29
+  format: reel
+  idea: New year, smooth start. Book your first wax of the year now - January spots fill up fast.
+  headline: New year, / smooth start.
+
+- date: 2027-02-08
+  format: image
+  idea: Valentine's Day is Sunday - book your wax this week so you're smooth for the weekend. Gift cards make a thoughtful Valentine's gift too.
+  headline: Smooth for / Valentine's.
+  photo_scene: A spa still life with a few red roses, a cream gift card and a lit candle on white linen, soft romantic window light.
+
+- date: 2027-02-13
+  format: reel
+  idea: Galentine's - bring your best friend and book back-to-back appointments together.
+  headline: Bring your / bestie.
+
+- date: 2027-04-12
+  format: image
+  idea: Wedding season is here. Brides, start regular waxing about 8 weeks before the big day and book your final wax 3 to 4 days before - never the day before.
+  headline: Smooth for / your big day.
+
+- date: 2027-05-03
+  format: image
+  idea: Mother's Day is Sunday, May 9. Spoil her with a Wax Whisperer gift card - any amount.
+  headline: For the mom / who does it all.
+  photo_scene: A cream gift card with a soft pink ribbon beside a small bouquet of peonies and a candle on linen.
+
+- date: 2027-06-01
+  format: reel
+  idea: Summer is coming - legs, bikini and underarms. Book now for smooth, worry-free summer days.
+  headline: Summer-ready, / no razor.
+
+- date: 2027-12-01
+  format: image
+  idea: Holiday gift cards are available for any amount. The gift of smooth, beautifully simple.
+  headline: The gift / of smooth.

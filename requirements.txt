@@ -1,0 +1,5 @@
+pillow>=10.0
+pillow-heif>=0.16
+pyyaml>=6.0
+requests>=2.31
+cryptography>=42
