@@ -312,11 +312,11 @@ def check_mode_gate(cfg, state, now):
         f"Great news - you've approved {rate:.0%} of the last {n} posts, so the robot has reached a "
         f"{int(min_rate * 100)}% approval rating.\n\n"
         "Do you want it to post fully automatically from now on, or keep final approval?\n\n"
-        "Reply with one of:\n"
-        "   AUTO     - post automatically (you still get every post by email first and can reply SKIP or REDO)\n"
-        f"   KEEP {days}  - keep approving every post; I'll ask again in {days} days (any number of days works)\n\n"
-        "You can switch back any time: email MANUAL to go back to approving, or AUTO to go automatic.",
-        subject="[WW mode] 90% approval reached - fully automatic or keep approving?")
+        "AUTO - post automatically (you still get every post by email first and can tap NOT APPROVED or REDO)\n"
+        f"KEEP {days} - keep approving every post; I'll ask again in {days} days (reply KEEP 60 etc. for a different number)\n\n"
+        "You can switch any time: email MANUAL to go back to approving, or AUTO to go automatic.",
+        subject="[WW mode] 90% approval reached - fully automatic or keep approving?",
+        buttons=[("AUTO", "#2e7d4f"), (f"KEEP {days}", "#8a6a45")])
     state["mode_question_open"] = True
 
 
@@ -328,8 +328,8 @@ def set_mode(cfg, state, now, answer):
         for p in state["posts"]:
             if p["status"] == "pending" and not p.get("custom_idea"):
                 p["status"] = "scheduled"
-        c.send_text("Fully automatic is on. You'll still get every post by email ahead of time and can reply "
-                    "SKIP or REDO. Your own ideas and special-day posts still wait for your YES. "
+        c.send_text("Fully automatic is on. You'll still get every post by email ahead of time and can tap "
+                    "NOT APPROVED or REDO. Your own ideas and special-day posts still wait for your YES. "
                     "Email MANUAL any time to go back to approving every post.")
     elif words and words[0] in ("keep", "manual", "no"):
         days = next((int(w) for w in words if w.isdigit()), cfg["approval"].get("default_checkin_days", 30))
@@ -369,7 +369,7 @@ def handle_updates(cfg, state):
                     _record(state, post, "s", now)
                 c.ack(ev, "Skipped - that slot stays empty")
                 if c.name == "email":
-                    c.send_text(f"Skipped: nothing will post on {when}.")
+                    c.send_text(f"Not approved: nothing will post on {when}.")
             elif ev["action"] == "r":
                 post["status"] = "replaced"
                 if needed_ok:
@@ -380,6 +380,12 @@ def handle_updates(cfg, state):
                           idea_override=post.get("custom_idea"))
         elif ev["kind"] == "idea":
             take_idea(cfg, state, now, ev)
+        elif ev["kind"] == "unclear":
+            post = st.find_post(state, ev["post_id"])
+            if post and post["status"] in ("pending", "scheduled"):
+                c.send_text(f"Sorry, I didn't understand \"{ev['said']}\" for the post on {nice_time(post['slot_time'])}. "
+                            "Please open that post's email and tap APPROVED, NOT APPROVED or REDO "
+                            "(or reply with just YES, NO or REDO).")
         elif ev["kind"] == "command":
             if ev["cmd"] == "pause":
                 state["paused"] = True

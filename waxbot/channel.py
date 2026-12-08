@@ -27,7 +27,8 @@ from .config import load_config, secret
 
 TAG = "WW"                       # subject tag: [WW 20261209-1200-room-tour]
 ROBOT_HEADER = "X-Wax-Robot"
-YES = {"yes", "y", "approve", "approved", "ok", "okay", "yep", "yeah", "good", "post", "post it", "\U0001F44D"}
+YES = {"yes", "y", "approve", "approved", "ok", "okay", "yep", "yeah", "yup", "good", "post", "post it", "sure",
+       "perfect", "great", "love", "lovely", "go", "absolutely", "definitely", "\U0001F44D"}
 SKIP = {"skip", "no", "nope", "pass", "don't", "dont"}
 REDO = {"redo", "remake", "again", "new", "another", "change"}
 
@@ -48,7 +49,7 @@ class EmailChannel:
         return bool(self.user and self.pw)
 
     # ---------------- sending
-    def _send(self, subject, body, files=()):
+    def _send(self, subject, body, files=(), html=None):
         if not self.enabled():
             print("[email off]", subject, "\n", body)
             return
@@ -58,6 +59,8 @@ class EmailChannel:
         msg["Subject"] = subject
         msg[ROBOT_HEADER] = "1"
         msg.set_content(body)
+        if html:
+            msg.add_alternative(html, subtype="html")
         for f in files:
             f = Path(f)
             data = f.read_bytes()
@@ -67,19 +70,73 @@ class EmailChannel:
             s.login(self.user, self.pw)
             s.send_message(msg)
 
-    def send_post(self, post_id, files, is_video, head, body, actions):
-        files = [_email_sized(Path(f)) if is_video else Path(f) for f in files]
-        how = ["Reply with one word:"]
-        if "a" in actions:
-            how.append("   YES  - approve and schedule it")
-        how += ["   SKIP - don't post anything in this slot", "   REDO - make me a different post"]
-        if "a" not in actions:
-            how.insert(0, "This will post automatically. To stop it,")
-        text = f"{head}\n\n{body}\n\n" + "\n".join(how) + "\n\n- Your Wax Whisperer robot"
-        self._send(f"[{TAG} {post_id}] {head}", text, files)
+    def _button(self, label, subject, color):
+        from urllib.parse import quote
+        href = f"mailto:{self.user}?subject={quote(subject)}&body={quote(label)}"
+        return (f'<a href="{href}" style="display:inline-block;margin:4px 6px 4px 0;padding:12px 18px;'
+                f'border-radius:6px;background:{color};color:#ffffff;text-decoration:none;'
+                f'font:bold 15px Arial,sans-serif;letter-spacing:1px">{label}</a>')
 
-    def send_text(self, text, subject=None):
-        self._send(subject or f"[{TAG}] {text.splitlines()[0][:70]}", text + "\n\n- Your Wax Whisperer robot")
+    def send_post(self, post_id, files, is_video, head, body, actions):
+        import html as h
+        files = [_email_sized(Path(f)) if is_video else Path(f) for f in files]
+        tag = f"[{TAG} {post_id}]"
+        auto = "a" not in actions
+        typed = ("This will post automatically. To stop it, reply NO (or REDO for a different one)."
+                 if auto else "Reply with one word:  YES (approve)  ·  NO (don't post)  ·  REDO (make a different one)")
+        text = f"{head}\n\n{body}\n\n{typed}\n\n- Your Wax Whisperer robot"
+        buttons = ("" if auto else self._button("APPROVED", f"{tag} APPROVED", "#2e7d4f")) + \
+            self._button("NOT APPROVED", f"{tag} NOT APPROVED", "#9b3b3b") + \
+            self._button("REDO", f"{tag} REDO", "#8a6a45")
+        preview = ""
+        if not is_video and files:
+            preview = '<img src="cid:preview" width="360" style="display:block;border:1px solid #e4d8cc;margin:10px 0">'
+        html = (f'<div style="font-family:Arial,sans-serif;color:#3a2a22;max-width:440px;font-size:14px;line-height:1.5">'
+                f'<p style="font-size:16px;margin:0 0 6px"><b>{h.escape(head)}</b></p>'
+                f'<p style="margin:0 0 4px">Tap one, then press <b>Send</b>:</p><div>{buttons}</div>{preview}'
+                f'<p style="white-space:pre-line;margin-top:12px">{h.escape(body)}</p>'
+                f'<p style="color:#8a7a70;font-size:12px">Or just reply with one word: YES, NO or REDO.<br>'
+                f'- Your Wax Whisperer robot</p></div>')
+        self._send_post_mail(f"{tag} {head}", text, html, files, inline=not is_video)
+
+    def _send_post_mail(self, subject, text, html, files, inline):
+        if not self.enabled():
+            print("[email off]", subject, "\n", text)
+            return
+        msg = EmailMessage()
+        msg["From"] = f"Wax Whisperer Robot <{self.user}>"
+        msg["To"] = self.to
+        msg["Subject"] = subject
+        msg[ROBOT_HEADER] = "1"
+        msg.set_content(text)
+        msg.add_alternative(html, subtype="html")
+        for i, f in enumerate(files):
+            data = Path(f).read_bytes()
+            if inline and i == 0:                       # show the picture inside the email
+                msg.get_payload()[1].add_related(data, maintype="image", subtype="jpeg", cid="<preview>",
+                                                 filename=Path(f).name)
+            kind = ("video", "mp4") if Path(f).suffix.lower() == ".mp4" else ("image", "jpeg")
+            if not (inline and i == 0):
+                msg.add_attachment(data, maintype=kind[0], subtype=kind[1], filename=Path(f).name)
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+            s.login(self.user, self.pw)
+            s.send_message(msg)
+
+    def send_text(self, text, subject=None, buttons=None):
+        import html as h
+        subject = subject or f"[{TAG}] {text.splitlines()[0][:70]}"
+        html = None
+        if buttons:                                   # e.g. [("AUTO", "#2e7d4f"), ("KEEP 30", "#8a6a45")]
+            from urllib.parse import quote
+            links = "".join(
+                f'<a href="mailto:{self.user}?subject={quote("Re: " + subject)}&body={quote(label)}" '
+                f'style="display:inline-block;margin:4px 6px 4px 0;padding:12px 18px;border-radius:6px;'
+                f'background:{color};color:#fff;text-decoration:none;font:bold 15px Arial,sans-serif">{label}</a>'
+                for label, color in buttons)
+            html = (f'<div style="font-family:Arial,sans-serif;color:#3a2a22;max-width:460px;font-size:14px;'
+                    f'line-height:1.5"><p style="white-space:pre-line">{h.escape(text)}</p>'
+                    f'<p>Tap one, then press <b>Send</b>:</p>{links}</div>')
+        self._send(subject, text + "\n\n- Your Wax Whisperer robot", html=html)
 
     # ---------------- reading replies
     def poll(self, state):
@@ -185,15 +242,26 @@ def _parse(msg):
     if re.search(rf"\[{TAG} mode\]", subject):
         return {"kind": "mode", "answer": word} if word else None
     m = re.search(rf"\[{TAG} ([^\]]+)\]", subject)
-    first = word.split()[0] if word else ""
+    first = re.sub(r"[^a-z]", "", word.split()[0]) if word else ""
     if m:
         post_id = m.group(1).strip()
+        rest = subject[m.end():].strip().upper()          # a tapped button puts the answer in the subject
+        if rest.startswith("NOT APPROVED") or word.startswith("not approved"):
+            return {"kind": "action", "action": "s", "post_id": post_id}
+        if rest.startswith("APPROVED"):
+            return {"kind": "action", "action": "a", "post_id": post_id}
+        if rest.startswith("REDO"):
+            return {"kind": "action", "action": "r", "post_id": post_id}
         if word in YES or first in YES:
             return {"kind": "action", "action": "a", "post_id": post_id}
         if word in SKIP or first in SKIP:
             return {"kind": "action", "action": "s", "post_id": post_id}
         if word in REDO or first in REDO:
             return {"kind": "action", "action": "r", "post_id": post_id}
+        if "\U0001F44D" in word:
+            return {"kind": "action", "action": "a", "post_id": post_id}
+        if post_id not in ("mode",) and word:
+            return {"kind": "unclear", "post_id": post_id, "said": word[:80]}
     for cmd in ("pause", "resume", "status", "auto", "manual"):
         if cmd in subject.lower().split() or (not m and first == cmd):
             return {"kind": "command", "cmd": cmd}
@@ -222,7 +290,7 @@ class TelegramChannel:
         labels = {"a": "Approve", "s": "Skip", "r": "Remake"}
         telegram.send_text(f"{head}\n\n{body}", [[(labels[a], f"{a}:{post_id}") for a in actions]])
 
-    def send_text(self, text, subject=None):
+    def send_text(self, text, subject=None, buttons=None):
         telegram.send_text(text)
 
     def poll(self, state):
