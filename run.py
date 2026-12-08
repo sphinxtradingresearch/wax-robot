@@ -6,6 +6,7 @@
   python run.py chatid            # after messaging your Telegram bot, prints your chat id
   python run.py check             # checks every secret and the Instagram connection
   python run.py test-approval     # sends samples/test-post.jpg for approval and waits for her reply
+  python run.py test-idea         # practice run of her IDEA email (nothing saved or posted)
 """
 import random
 import sys
@@ -84,13 +85,69 @@ def test_approval(image="samples/test-post.jpg", wait_minutes=15):
     while time.time() < deadline:
         for ev in c.poll(state):
             if ev.get("kind") == "action" and ev.get("post_id") == "test":
-                result = {"a": "APPROVED", "s": "SKIPPED", "r": "REDO"}[ev["action"]]
+                result = {"a": "APPROVED", "s": "NOT APPROVED", "r": "REDO"}[ev["action"]]
                 c.ack(ev, f"Got it: {result.lower()}")
                 c.send_text(f"Test passed: the robot received your reply ({result}). Approvals are working.")
                 print(f"RESULT: {result}")
                 return
         time.sleep(20)
     print("RESULT: no reply received in time")
+    sys.exit(1)
+
+
+def test_idea(wait_minutes=15):
+    """Practice run for her IDEA emails: finds her newest IDEA email (or waits for one), makes the
+    post, emails it to her with the buttons and waits for her answer. Nothing is saved and nothing
+    is posted to Instagram, so the real robot doesn't need to be running."""
+    import copy
+    import time
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    from waxbot import channel, robot, specials, state as st
+    cfg = load_config()
+    c = channel.get(cfg)
+    if not c.enabled():
+        sys.exit("Email secrets are missing (GMAIL_ADDRESS / GMAIL_APP_PASSWORD).")
+    seen = {"telegram_offset": 0, "email_seen": []}
+    deadline = time.time() + wait_minutes * 60
+    ideas = [ev for ev in c.poll(seen) if ev.get("kind") == "idea"]
+    if not ideas:
+        print(f"No IDEA email from her in the last 10 days - waiting up to {wait_minutes} minutes for one...")
+    while not ideas and time.time() < deadline:
+        time.sleep(20)
+        ideas = [ev for ev in c.poll(seen) if ev.get("kind") == "idea"]
+    if not ideas:
+        print("RESULT: no IDEA email found")
+        sys.exit(1)
+    ev = ideas[-1]                                    # her newest idea
+    tz = ZoneInfo(cfg["timezone"])
+    now = datetime.now(tz)
+    item = specials.parse_idea_email(ev.get("text", ""), ev.get("attachments", []), now.strftime("%Y%m%d%H%M%S"))
+    print("Her idea:", item["idea"].get("brief", "")[:200])
+    state = copy.deepcopy(st.DEFAULT)
+    when = (now + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0)
+    fmt = item.get("format") or "image"
+    c.send_text("TEST: I got your idea and I'm making it now - it will arrive in a minute or two. "
+                "This is only a practice run; nothing will be posted to Instagram.")
+    post = robot.make_post(cfg, state, -1, when, fmt, idea_override=item["idea"])
+    print(f"Sent: {post['id']} (photo source: {post['media'].get('source') or 'none'})")
+    redos = 0
+    while time.time() < deadline + 15 * 60:
+        for e in c.poll(seen):
+            if e.get("kind") != "action" or e.get("post_id") != post["id"]:
+                continue
+            if e["action"] == "r" and redos < 2:
+                redos += 1
+                c.ack(e, "Making a new version of your idea...")
+                post = robot.make_post(cfg, state, -1, when, fmt, idea_override=item["idea"])
+                continue
+            result = {"a": "APPROVED", "s": "NOT APPROVED", "r": "REDO"}[e["action"]]
+            c.send_text(f"Test done: you answered {result}. Your IDEA emails work. "
+                        "(Practice only - nothing was posted.)")
+            print(f"RESULT: {result}")
+            return
+        time.sleep(20)
+    print("RESULT: no answer received in time")
     sys.exit(1)
 
 
@@ -116,4 +173,4 @@ def needs_voice():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
     {"tick": robot.tick, "publish-staged": robot.publish_staged, "sample": sample, "chatid": chatid,
-     "check": check, "test-approval": test_approval, "needs-voice": needs_voice}[cmd]()
+     "check": check, "test-approval": test_approval, "test-idea": test_idea, "needs-voice": needs_voice}[cmd]()
