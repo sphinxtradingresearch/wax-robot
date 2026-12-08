@@ -1,0 +1,25 @@
+name: Test idea
+
+on:
+  workflow_dispatch:      # she emails an IDEA, then press "Run workflow" on the Actions tab
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg (for Reels)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q -r requirements.txt
+      - name: Make her idea and email it to her (practice only - nothing is saved or posted)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          APPROVER_EMAIL: ${{ secrets.APPROVER_EMAIL }}
+        run: python run.py test-idea
