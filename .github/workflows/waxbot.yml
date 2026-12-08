@@ -1,0 +1,99 @@
+name: Wax Whisperer robot
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # every hour, at 17 minutes past
+  workflow_dispatch:           # "Run workflow" button for a manual run
+
+permissions:
+  contents: write              # save the robot's memory (state.json) and generated photos
+  pages: write                 # put due posts on GitHub Pages for Instagram to fetch
+  id-token: write
+
+concurrency:
+  group: waxbot
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+    env:
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+      GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      APPROVER_EMAIL: ${{ secrets.APPROVER_EMAIL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q -r requirements.txt
+
+      - name: Will this run make a Reel in her cloned voice?
+        id: voice
+        run: echo "needed=$(python run.py needs-voice)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the voice cloner
+        if: steps.voice.outputs.needed == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: chatterbox-v1
+
+      - name: Install the voice cloner (Chatterbox, CPU)
+        if: steps.voice.outputs.needed == 'true'
+        run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q chatterbox-tts || echo "Voice cloner could not be installed - Reels will use music only"
+
+      - name: Run the robot (approvals, new posts, prepare due posts)
+        run: python run.py tick
+
+      - name: Anything due to post?
+        id: due
+        run: |
+          if [ -d site ] && [ -n "$(ls -A site 2>/dev/null)" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Put due posts on GitHub Pages
+        if: steps.due.outputs.yes == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy GitHub Pages
+        if: steps.due.outputs.yes == 'true'
+        uses: actions/deploy-pages@v4
+
+      - name: Post to Instagram
+        if: steps.due.outputs.yes == 'true'
+        run: python run.py publish-staged
+
+      - name: Save the robot's memory
+        if: always()
+        run: |
+          git config user.name "wax-robot"
+          git config user.email "wax-robot@users.noreply.github.com"
+          git add -A state.json photos/_auto photos/specials clips/specials voice/generated 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -q -m "robot: update $(date -u +%F-%H%M)"
+            git pull -q --rebase
+            git push -q
+          fi
