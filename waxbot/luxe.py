@@ -116,7 +116,7 @@ def cta_items(cfg, w, h, tall):
     if tall:
         return [dict(kind="caps", text="Book your appointment", y=1430, px=22),
                 dict(kind="italic", text=site, y=1500, px=58),
-                dict(kind="caps", text=f"Comment “{b['dm_keyword']}” for openings", y=1560, px=16, color=MUTED, track=.5)]
+                dict(kind="caps", text="Link in bio  ·  book online anytime", y=1560, px=16, color=MUTED, track=.5)]
     return [dict(kind="caps", text="Book your appointment  —  link in bio", y=h - 118, px=18),
             dict(kind="caps", text=site, y=h - 80, px=15, color=MUTED, track=.5)]
 

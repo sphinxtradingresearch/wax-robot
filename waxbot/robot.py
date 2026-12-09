@@ -166,7 +166,7 @@ def choose_luxe_media(idea, fmt, state, rnd) -> dict:
 
 
 def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = frozenset(),
-              idea_override: dict | None = None) -> dict:
+              idea_override: dict | None = None, send_now: bool = False) -> dict:
     idea = idea_override or pick_idea(state, cfg)
     if not idea_override and idea["id"] in avoid:        # "remake" asked for something different
         state["used_ideas"].append(idea["id"])
@@ -195,27 +195,40 @@ def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = fr
         state["used_ideas"].append(idea["id"])
     state["posts"].append(post)
 
-    if fmt == "carousel":
-        post["files"] = render_carousel(post, cfg)
-        preview, is_video = [ROOT / f for f in post["files"]], False
-    elif fmt == "image":
-        post["files"] = render_image(post, cfg)
-        preview, is_video = [ROOT / f for f in post["files"]], False
-    else:
-        video, ai_voice = render_reel(post, cfg)
-        post["ai_likeness"] = ai_voice
-        preview, is_video = [video], True
-
+    preview, is_video = render_preview(post, cfg)
     auto = st.auto_mode(state, cfg) and not idea.get("custom")     # her ideas always need a YES
     post["status"] = "scheduled" if auto else "pending"
+    if batch_size(cfg) > 1 and not idea.get("custom") and not send_now:
+        post["unsent"] = True                     # goes out in the next batch email
+        return post
+    head, body, actions = describe(post, state, cfg)
+    ch().send_post(post["id"], preview, is_video, head, body, actions)
+    return post
+
+
+def batch_size(cfg) -> int:
+    return int(cfg["approval"].get("batch_size", 1) or 1)
+
+
+def render_preview(post, cfg) -> tuple[list[Path], bool]:
+    if post["format"] == "carousel":
+        post["files"] = render_carousel(post, cfg)
+        return [ROOT / f for f in post["files"]], False
+    if post["format"] == "image":
+        post["files"] = render_image(post, cfg)
+        return [ROOT / f for f in post["files"]], False
+    video, ai_voice = render_reel(post, cfg)
+    post["ai_likeness"] = ai_voice
+    return [video], True
+
+
+def describe(post, state, cfg) -> tuple[str, str, list[str]]:
+    fmt, words, idea = post["format"], post["words"], post.get("custom_idea") or {}
+    auto = post["status"] == "scheduled"
     head = f"{'Scheduled' if auto else 'Needs your OK'}: {nice_time(post['slot_time'])} ({fmt})"
     if idea.get("custom"):
         kind = "Special post" if idea["id"].startswith("special") else "Your idea"
         head = f"{kind}, ready for your OK: {nice_time(post['slot_time'])} ({fmt})"
-    elif not auto:
-        n, rate = st.approval_stats(state, cfg)
-        if n:
-            head += f"  (approval rate so far: {rate:.0%} of {n})"
     note = "" if words.get("ai_text") else "\n(written from the built-in template)"
     src = post["media"].get("source")
     if src in ("gemini", "ai"):
@@ -227,8 +240,30 @@ def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = fr
     elif src == "design":
         note += f"\nNo photo available - add some to photos/{idea.get('photo') or 'studio'}."
     actions = ["s", "r"] if auto else ["a", "s", "r"]
-    ch().send_post(post["id"], preview, is_video, head, f"CAPTION:\n{words['caption']}{note}", actions)
-    return post
+    return head, f"CAPTION:\n{words['caption']}{note}", actions
+
+
+def send_batch(cfg, state, now, force=False):
+    """Sends every post that is waiting to be shown to her in ONE email."""
+    waiting = sorted((p for p in state["posts"] if p.get("unsent") and p["status"] in ("pending", "scheduled")),
+                     key=lambda p: p["slot_time"])
+    if not waiting:
+        return
+    soonest = datetime.fromisoformat(waiting[0]["slot_time"])
+    if not force and len(waiting) < batch_size(cfg) and soonest - now > timedelta(hours=48):
+        return
+    items = []
+    for p in waiting:
+        files, is_video = render_preview(p, cfg)
+        head, body, actions = describe(p, state, cfg)
+        items.append({"post_id": p["id"], "files": files, "is_video": is_video, "head": head, "body": body,
+                      "actions": actions, "when": nice_time(p["slot_time"]), "format": p["format"]})
+    bid = f"batch-{now:%Y%m%d%H%M}"
+    ch().send_batch(bid, items)
+    state.setdefault("batches", {})[bid] = [p["id"] for p in waiting]
+    for p in waiting:
+        p.pop("unsent", None)
+        p["batch"] = bid
 
 
 def ensure_queue(cfg, state, now):
@@ -275,17 +310,37 @@ def take_idea(cfg, state, now, ev):
         ch().send_text(f"Got your idea for {item['date']}. I'll make it about a week before and send it "
                        f"to you for a YES.\n\n\"{item['idea']['brief'][:200]}\"")
         return
-    soonest = now + timedelta(hours=24)
-    for p in sorted(state["posts"], key=lambda p: p["slot_time"]):
-        if p["status"] in ("pending", "scheduled") and not p.get("custom_idea") \
-                and datetime.fromisoformat(p["slot_time"]) > soonest:
-            p["status"] = "replaced"
-            dt = datetime.fromisoformat(p["slot_time"])
-            make_post(cfg, state, p["slot_index"], dt, item.get("format") or p["format"], idea_override=item["idea"])
-            return
+    lead = timedelta(hours=float(cfg["approval"].get("idea_lead_hours", 6)))
+    busy = {p["slot_time"] for p in state["posts"] if p.get("custom_idea")
+            and p["status"] in ("pending", "approved", "scheduled", "staged")}
+    for idx, dt, fmt in upcoming_slots(cfg, state, now + lead):
+        if dt.isoformat() in busy:
+            continue                                   # another of her ideas is already there
+        moved = []
+        for p in list(state["posts"]):
+            if p["slot_time"] == dt.isoformat() and p["status"] in ("pending", "approved", "scheduled") \
+                    and not p.get("custom_idea"):
+                _bump(state, p, moved)
+        make_post(cfg, state, idx, dt, item.get("format") or fmt, idea_override=item["idea"], send_now=True)
+        if moved:
+            ch().send_text("Your idea takes the next spot. To make room:\n"
+                           + "\n".join(f"  the post for {a} moved to {b}" for a, b in reversed(moved)))
+        return
     state.setdefault("idea_queue", []).append(item)
-    ch().send_text("Got your idea - every slot this week is already approved, so I'll use it for the next "
-                   "open slot and send it to you for a YES.")
+    ch().send_text("Got your idea - I'll use it for the next open slot and send it to you for a YES.")
+
+
+def _bump(state, post, moved):
+    """Moves a post one week later, pushing along any post already in that spot."""
+    old = datetime.fromisoformat(post["slot_time"])
+    new = (old + timedelta(days=7)).isoformat()
+    for other in list(state["posts"]):
+        if other is not post and other["slot_time"] == new \
+                and other["status"] in ("pending", "approved", "scheduled") and not other.get("custom_idea"):
+            _bump(state, other, moved)
+    post["slot_time"] = new
+    if not post.get("unsent"):
+        moved.append((nice_time(old.isoformat()), nice_time(new)))
 
 
 # ---------------------------------------------------------------- her taps
@@ -345,6 +400,9 @@ def handle_updates(cfg, state):
         if ev["kind"] == "mode":
             set_mode(cfg, state, now, ev["answer"])
             continue
+        if ev["kind"] == "action" and ev["post_id"].startswith("batch-"):
+            answer_batch(cfg, state, now, ev)
+            continue
         if ev["kind"] == "action":
             post = st.find_post(state, ev["post_id"])
             if not post or post["status"] not in ("pending", "scheduled", "approved"):
@@ -377,9 +435,12 @@ def handle_updates(cfg, state):
                 c.ack(ev, "Making a new one...")
                 dt = datetime.fromisoformat(post["slot_time"])
                 make_post(cfg, state, post["slot_index"], dt, post["format"], avoid={post["idea_id"]},
-                          idea_override=post.get("custom_idea"))
+                          idea_override=post.get("custom_idea"), send_now=True)
         elif ev["kind"] == "idea":
             take_idea(cfg, state, now, ev)
+        elif ev["kind"] == "unclear" and ev["post_id"].startswith("batch-"):
+            c.send_text("Sorry, I didn't understand that. In the email with all the posts, tap APPROVE ALL, "
+                        "or use the buttons under each post (or reply YES to approve them all).")
         elif ev["kind"] == "unclear":
             post = st.find_post(state, ev["post_id"])
             if post and post["status"] in ("pending", "scheduled"):
@@ -403,6 +464,30 @@ def handle_updates(cfg, state):
                 c.send_text(f"Status - {mode}{' (PAUSED)' if state['paused'] else ''}\n"
                             f"Approval rate: {rate:.0%} of the last {n} posts\n\n" + "\n".join(lines))
     check_mode_gate(cfg, state, now)
+
+
+def answer_batch(cfg, state, now, ev):
+    c = ch()
+    ids = state.get("batches", {}).get(ev["post_id"], [])
+    if ev["action"] != "a":
+        c.send_text("To say no to (or redo) one post, tap the buttons under that post in the email. "
+                    "APPROVE ALL approves every post still waiting.")
+        return
+    done = []
+    for pid in ids:
+        p = st.find_post(state, pid)
+        if p and p["status"] == "pending":
+            p["status"] = "approved"
+            state["approved_count"] += 1
+            _record(state, p, "a", now)
+            done.append(nice_time(p["slot_time"]))
+    c.ack(ev, "Approved")
+    if done:
+        n, rate = st.approval_stats(state, cfg)
+        c.send_text("Approved and scheduled:\n" + "\n".join(f"  {d}" for d in done)
+                    + f"\n\n(approval rate {rate:.0%} of {n})")
+    else:
+        c.send_text("Those posts were already answered - nothing changed.")
 
 
 # ---------------------------------------------------------------- publishing
@@ -544,6 +629,48 @@ def learn(cfg, state, now):
                            f"({int(scored[worst])} vs {int(overall)} typical). Trying {day} {new} next.")
 
 
+def weekly_report(cfg, state, now):
+    sc = cfg.get("stats", {})
+    if not sc.get("weekly_report", True) or not os.environ.get("IG_ACCESS_TOKEN"):
+        return
+    if DAYS[now.weekday()] != str(sc.get("report_day", "mon"))[:3] or now.hour < int(sc.get("report_hour", 8)):
+        return
+    last = state.get("last_report")
+    if last and now - datetime.fromisoformat(last) < timedelta(days=6):
+        return
+    state["last_report"] = now.isoformat()
+    acct = instagram.account_stats(days=7)
+    hist = state.setdefault("followers_hist", [])
+    lines = ["Your Instagram this past week", ""]
+    f = acct.get("followers_count")
+    if f is not None:
+        change = f"  ({f - hist[-1]:+d} this week)" if hist else ""
+        lines.append(f"Followers: {f}{change}")
+        hist.append(f)
+        del hist[:-60]
+    labels = [("reach", "Accounts reached"), ("profile_views", "Profile visits"),
+              ("website_clicks", "Booking-link taps (link in bio)"), ("accounts_engaged", "Accounts that interacted"),
+              ("follows", "New follows")]
+    for key, label in labels:
+        if acct.get(key) is not None:
+            lines.append(f"{label}: {acct[key]}")
+    week = [p for p in state["posts"] if p["status"] == "published" and p.get("ig_media_id")
+            and now - datetime.fromisoformat(p["published_at"]) <= timedelta(days=7)]
+    if week:
+        lines += ["", "Posts this week:"]
+        for p in week:
+            m = instagram.media_stats(p["ig_media_id"])
+            p["stats"] = m
+            bits = ", ".join(f"{m[k]} {k}" for k in ("views", "likes", "comments", "saved", "shares") if m.get(k) is not None)
+            lines.append(f"  {nice_time(p['slot_time'])} ({p['format']}): {bits or 'no numbers yet'}")
+            if p.get("permalink"):
+                lines.append(f"    {p['permalink']}")
+    if len(lines) <= 2:
+        return
+    lines += ["", "Bookings themselves show up in Acuity."]
+    ch().send_text("\n".join(lines), subject="[WW] Weekly Instagram report")
+
+
 # ---------------------------------------------------------------- cleanup + main
 def cleanup(state, now):
     for p in state["posts"]:
@@ -570,7 +697,9 @@ def tick():
         handle_updates(cfg, state)
         stage_due(cfg, state, now)
         ensure_queue(cfg, state, now)
+        send_batch(cfg, state, now)
         learn(cfg, state, now)
+        weekly_report(cfg, state, now)
         cleanup(state, now)
     finally:
         st.save(state)

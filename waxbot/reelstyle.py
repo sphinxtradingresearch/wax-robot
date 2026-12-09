@@ -204,10 +204,10 @@ def overlay(kind: str, text: str, cfg: dict, size, step: tuple[int, int] | None 
         y += 50
         cf = font("black", 58 if tall else 50)
         cy0 = y
-        boxed(img, f"Comment “{b['dm_keyword']}”", cf, cx, y, max_w, fill=accent, ink=INK, radius=26)
+        boxed(img, "Link in bio", cf, cx, y, max_w, fill=accent, ink=INK, radius=26)
         sf = font("body", 40 if tall else 36)
-        tw = d.textlength("& I'll DM you this week's openings", font=sf)
-        d.text((cx - tw / 2, cy0 + 126), "& I'll DM you this week's openings", font=sf, fill=WHITE)
+        tw = d.textlength("to book online anytime", font=sf)
+        d.text((cx - tw / 2, cy0 + 126), "to book online anytime", font=sf, fill=WHITE)
         arrow_down(d, cx, cy0 + 210, 110 if tall else 80, WHITE)
         y = cy0 + (360 if tall else 310)
         bf = font("black", 50 if tall else 44)

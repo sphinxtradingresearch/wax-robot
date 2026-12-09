@@ -131,7 +131,7 @@ IDEAS = [
     # ---------------- offers ----------------
     dict(id="openings", pillar="offer", photo="studio",
          hook="Openings this week",
-         slides=["A few spots left", "Brows, legs, bikini and more", "Book online or DM me WAX"],
+         slides=["A few spots left", "Brows, legs, bikini and more", "Book online - link in bio"],
          caption="Grab a spot before they're gone."),
     dict(id="refer-friend", pillar="offer", photo=None,
          hook="Bring a friend, both save",
@@ -198,7 +198,7 @@ LUX = {
     "hi-im": ("Hello, Langley", "Meet your", "Wax Whisperer.", [("Gentle hands.", "Calm room."), ("Smooth skin,", "zero judgement.")]),
     "why-i-started": ("Our story", "Waxing,", "made kind.", [("Most people dread it.", "I wanted to change that."), ("Calm, quick,", "and gentle.")]),
     "client-love": ("Kind words", "Loved by", "Langley.", [("Thank you", "for trusting me."), ("Your turn", "is waiting.")]),
-    "openings": ("This week", "A few openings", "left.", [("Brows, legs,", "bikini and more."), ("Book online", "or DM me.")]),
+    "openings": ("This week", "A few openings", "left.", [("Brows, legs,", "bikini and more."), ("Book online,", "link in bio.")]),
     "refer-friend": ("Better together", "Bring a friend.", "Both save.", [("$10 off", "for each of you."), ("Smooth is better", "shared.")]),
     "gift-cards": ("The gift of smooth", "Give the gift", "of smooth.", [("Any amount.", "Beautifully simple."), ("Perfect for", "everyone on your list.")]),
     "wedding-timeline": ("For the bride", "Smooth for", "your big day.", [("Start eight weeks out.", "Final wax days before."), ("Never the day", "before. Promise.")]),

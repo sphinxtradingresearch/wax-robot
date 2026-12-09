@@ -99,6 +99,61 @@ class EmailChannel:
                 f'- Your Wax Whisperer robot</p></div>')
         self._send_post_mail(f"{tag} {head}", text, html, files, inline=not is_video)
 
+    def send_batch(self, batch_id, items):
+        """One email with every waiting post: APPROVE ALL at the top, buttons under each post."""
+        import html as h
+        tag = f"[{TAG} {batch_id}]"
+        need = [i for i in items if "a" in i["actions"]]
+        n = len(items)
+        subject = f"{tag} {n} posts ready: {items[0]['when'].split(',')[0]} to {items[-1]['when'].split(',')[0]}"
+        top = (self._button(f"APPROVE ALL {len(need)}", f"{tag} APPROVED", "#2e7d4f") if need else "")
+        text = [f"{n} posts are ready.", ""]
+        parts, attach = [], []
+        for k, it in enumerate(items):
+            ptag = f"[{TAG} {it['post_id']}]"
+            btns = ("" if "a" not in it["actions"] else self._button("APPROVED", f"{ptag} APPROVED", "#2e7d4f")) + \
+                self._button("NOT APPROVED", f"{ptag} NOT APPROVED", "#9b3b3b") + \
+                self._button("REDO", f"{ptag} REDO", "#8a6a45")
+            if it["is_video"]:
+                vid = _email_sized(Path(it["files"][0]), limit=7_000_000, width=540)
+                name = f"{k + 1}-reel-{it['when'].split(',')[0].replace(' ', '-')}.mp4"
+                attach.append((vid, name, ("video", "mp4")))
+                pic = f'<p style="margin:8px 0;color:#8a6a45"><b>Reel</b> - open the attachment <b>{name}</b> to watch it.</p>'
+            else:
+                attach.append((Path(it["files"][0]), f"{k + 1}.jpg", ("image", "jpeg"), f"<p{k}>"))
+                pic = f'<img src="cid:p{k}" width="320" style="display:block;border:1px solid #e4d8cc;margin:8px 0">'
+            parts.append(f'<div style="border-top:1px solid #e4d8cc;padding:14px 0">'
+                         f'<p style="font-size:15px;margin:0 0 4px"><b>{k + 1}. {h.escape(it["when"])}</b> '
+                         f'<span style="color:#8a7a70">({it["format"]})</span></p>{pic}<div>{btns}</div>'
+                         f'<p style="white-space:pre-line;margin-top:8px">{h.escape(it["body"])}</p></div>')
+            text += [f"{k + 1}. {it['when']} ({it['format']})", it["body"], ""]
+        html = (f'<div style="font-family:Arial,sans-serif;color:#3a2a22;max-width:460px;font-size:14px;line-height:1.5">'
+                f'<p style="font-size:16px;margin:0 0 6px"><b>{n} posts are ready</b></p>'
+                f'<p style="margin:0 0 6px">Happy with all of them? Tap once, then press <b>Send</b>:</p>{top}'
+                f'<p style="color:#8a7a70;font-size:12px;margin:6px 0 0">Or answer each post with its own buttons below. '
+                f'Posts you don\'t answer still need your OK before they go out.</p>{"".join(parts)}'
+                f'<p style="color:#8a7a70;font-size:12px">Or reply YES to approve them all.<br>- Your Wax Whisperer robot</p></div>')
+        text += ["Reply YES to approve them all, or use the buttons in the email.", "", "- Your Wax Whisperer robot"]
+        if not self.enabled():
+            print("[email off]", subject, "\n", "\n".join(text))
+            return
+        msg = EmailMessage()
+        msg["From"] = f"Wax Whisperer Robot <{self.user}>"
+        msg["To"] = self.to
+        msg["Subject"] = subject
+        msg[ROBOT_HEADER] = "1"
+        msg.set_content("\n".join(text))
+        msg.add_alternative(html, subtype="html")
+        for a in attach:
+            data = Path(a[0]).read_bytes()
+            if len(a) == 4:                              # picture shown inside the email
+                msg.get_payload()[1].add_related(data, maintype="image", subtype="jpeg", cid=a[3], filename=a[1])
+            else:
+                msg.add_attachment(data, maintype=a[2][0], subtype=a[2][1], filename=a[1])
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=120) as s:
+            s.login(self.user, self.pw)
+            s.send_message(msg)
+
     def _send_post_mail(self, subject, text, html, files, inline):
         if not self.enabled():
             print("[email off]", subject, "\n", text)
@@ -268,12 +323,12 @@ def _parse(msg):
     return None
 
 
-def _email_sized(video: Path) -> Path:
+def _email_sized(video: Path, limit: int = 15_000_000, width: int = 720) -> Path:
     """Gmail attachments max out at 25 MB; send a lighter preview copy of the Reel."""
-    if video.stat().st_size < 15_000_000:
+    if video.stat().st_size < limit:
         return video
-    out = Path(tempfile.gettempdir()) / f"preview-{video.name}"
-    subprocess.run(["ffmpeg", "-y", "-i", str(video), "-vf", "scale=720:-2", "-c:v", "libx264", "-crf", "28",
+    out = Path(tempfile.gettempdir()) / f"preview-{width}-{video.name}"
+    subprocess.run(["ffmpeg", "-y", "-i", str(video), "-vf", f"scale={width}:-2", "-c:v", "libx264", "-crf", "30",
                     "-preset", "veryfast", "-c:a", "aac", "-b:a", "96k", str(out)], capture_output=True)
     return out if out.exists() else video
 
@@ -292,6 +347,10 @@ class TelegramChannel:
 
     def send_text(self, text, subject=None, buttons=None):
         telegram.send_text(text)
+
+    def send_batch(self, batch_id, items):
+        for it in items:
+            self.send_post(it["post_id"], it["files"], it["is_video"], it["head"], it["body"], it["actions"])
 
     def poll(self, state):
         chat = str(secret("TELEGRAM_CHAT_ID", required=False) or "")

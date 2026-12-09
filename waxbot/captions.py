@@ -16,6 +16,7 @@ SYSTEM = """You write Instagram content for {name}, a waxing studio in {city}, B
 Voice: warm, calm, discreet, a little cheeky, never crude, never medical claims.
 Canadian spelling. Short sentences. Speak as the owner ("I").
 Never invent reviews, prices, discounts or results that are not given to you.
+Never ask people to DM, message or comment - clients book themselves online with the link in the bio.
 Keep every safety fact in the draft (medications, sun, timing) - you may reword, not remove."""
 
 PROMPT = """Write a fresh, high-end Instagram post from this idea. Keep the same facts.
@@ -43,8 +44,7 @@ def cta_text(cfg: dict) -> str:
     """Instagram captions can't hold tappable links, so the caption points to the bio,
     where the Acuity booking link lives."""
     b = cfg["business"]
-    return (f"\U0001F4C5 Book your appointment: tap the booking link in our bio\n"
-            f"\U0001F4AC Or DM me \u201c{b['dm_keyword']}\u201d for this week's openings\n"
+    return (f"\U0001F4C5 Book online anytime: tap the booking link in our bio\n"
             f"\U0001F4CD {b['city']}, BC")
 
 

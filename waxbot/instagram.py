@@ -173,3 +173,57 @@ def reach(media_id: str) -> int | None:
         return int(data["data"][0]["values"][0]["value"])
     except Exception:  # noqa: BLE001
         return None
+
+
+# ----------------------------------------------------------------- stats
+def _metric_total(ig_id, tok, metric, since, until):
+    data = _check(requests.get(f"{api()}/{ig_id}/insights", params={
+        "metric": metric, "period": "day", "metric_type": "total_value",
+        "since": since, "until": until, "access_token": tok}, timeout=30))
+    for item in data.get("data", []):
+        tv = item.get("total_value") or {}
+        if "value" in tv:
+            return int(tv["value"])
+        vals = item.get("values") or []
+        if vals:
+            return int(sum(v.get("value", 0) or 0 for v in vals))
+    return None
+
+
+def account_stats(days: int = 7) -> dict:
+    """Followers plus last-N-day totals. Any number Instagram won't give is simply left out."""
+    out = {}
+    try:
+        ig_id, tok = _creds()
+    except Exception as e:  # noqa: BLE001
+        print("[stats]", e)
+        return out
+    try:
+        info = _check(requests.get(f"{api()}/{ig_id}", params={
+            "fields": "followers_count,media_count", "access_token": tok}, timeout=30))
+        out["followers_count"] = info.get("followers_count")
+    except Exception as e:  # noqa: BLE001
+        print("[stats] followers:", e)
+    until = int(time.time())
+    since = until - days * 86400
+    for metric in ("reach", "profile_views", "website_clicks", "accounts_engaged", "follows_and_unfollows"):
+        try:
+            v = _metric_total(ig_id, tok, metric, since, until)
+            if v is not None:
+                out["follows" if metric == "follows_and_unfollows" else metric] = v
+        except Exception as e:  # noqa: BLE001
+            print(f"[stats] {metric}:", str(e)[:200])
+    return out
+
+
+def media_stats(media_id: str) -> dict:
+    out = {}
+    tok = token()
+    for metric in ("views", "reach", "likes", "comments", "saved", "shares"):
+        try:
+            data = _check(requests.get(f"{api()}/{media_id}/insights",
+                                       params={"metric": metric, "access_token": tok}, timeout=30))
+            out[metric] = int(data["data"][0]["values"][0]["value"])
+        except Exception:  # noqa: BLE001 - not every metric exists for every post type
+            pass
+    return out
