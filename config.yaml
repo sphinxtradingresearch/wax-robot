@@ -71,8 +71,8 @@ ai:
   label_ai_likeness: true
 
 reels:
-  voice_expression: 0.75      # her AI voice: 0.5 natural, 0.75 lively, 1.0 very animated (from the Voice sample test)
-  voice_pace: 0.3             # 0.3 relaxed and expressive, 0.5 steadier and more even
+  voice_expression: 0.85      # her AI voice: 0.5 natural, 0.75 lively, 1.0 very animated (from the Voice sample test)
+  voice_pace: 0.2            # 0.3 relaxed and expressive, 0.5 steadier and more even
   voice_variety: 0.85         # how much the delivery varies, 0.8 normal
   seconds_per_scene: 3.2
   music_volume: 0.25
