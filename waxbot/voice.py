@@ -51,7 +51,20 @@ def clone_available() -> bool:
     return importlib.util.find_spec("chatterbox") is not None
 
 
-def cloned_voice(text: str, out: Path) -> Path | None:
+_MODEL = None
+
+
+def cloned_voice(text: str, out: Path, expression: float | None = None, pace: float | None = None,
+                 temperature: float | None = None) -> Path | None:
+    """expression: 0.25 flat ... 0.5 natural ... 0.8 lively ... 1.0+ very animated.
+    pace (cfg_weight): lower = more relaxed, expressive delivery (0.3), higher = steadier (0.5).
+    Defaults come from config.yaml -> reels: voice_expression / voice_pace / voice_variety."""
+    global _MODEL
+    from .config import load_config
+    rc = load_config().get("reels", {})
+    expression = float(expression if expression is not None else rc.get("voice_expression", 0.75))
+    pace = float(pace if pace is not None else rc.get("voice_pace", 0.3))
+    temperature = float(temperature if temperature is not None else rc.get("voice_variety", 0.85))
     ref = reference()
     if not ref:
         return None
@@ -62,8 +75,11 @@ def cloned_voice(text: str, out: Path) -> Path | None:
     except ImportError:
         return None
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = ChatterboxTTS.from_pretrained(device=device)
-    wav = model.generate(text, audio_prompt_path=str(ref), exaggeration=0.45, cfg_weight=0.5)
+    if _MODEL is None:
+        _MODEL = ChatterboxTTS.from_pretrained(device=device)
+    model = _MODEL
+    wav = model.generate(text, audio_prompt_path=str(ref), exaggeration=expression, cfg_weight=pace,
+                         temperature=temperature)
     out.parent.mkdir(parents=True, exist_ok=True)
     ta.save(str(out), wav, model.sr)
     return out
