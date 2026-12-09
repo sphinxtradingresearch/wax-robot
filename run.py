@@ -309,7 +309,9 @@ def voice_sample():
         sys.exit(1)
     try:
         files = []
-        for label, expr, pace in VOICE_TRIES:
+        rc = cfg.get("reels", {})
+        tries = [("from config", float(rc.get("voice_expression", 0.75)), float(rc.get("voice_pace", 0.3)))]
+        for label, expr, pace in tries:
             parts = []
             for i, line in enumerate(VOICE_LINES):
                 p = voice.cloned_voice(line, out_dir / f"{label[0]}{i}.wav", expression=expr, pace=pace)
@@ -333,11 +335,10 @@ def voice_sample():
         traceback.print_exc()
         c.send_text(f"Voice sample failed: {e}", subject="[WW] Voice sample: problem")
         sys.exit(1)
-    c._send("[WW] Voice sample - 3 versions of her AI voice",
-            "Attached:\n  Voice A - natural.mp3      (expression 0.5)\n"
-            "  Voice B - lively.mp3       (expression 0.75)  <- what the robot now uses\n"
-            "  Voice C - very lively.mp3  (expression 1.0)\n  Her real recording.mp3\n\n"
-            "Pick the one you like and tell Claude, or change reels: voice_expression in config.yaml.\n\n"
+    c._send("[WW] Voice sample - her AI voice with your current settings",
+            f"Attached:\n  Voice from config.mp3  (voice_expression {tries[0][1]}, voice_pace {tries[0][2]})"
+            "  <- exactly what the robot uses\n  Her real recording.mp3\n\n"
+            "To change it: config.yaml -> reels: voice_expression / voice_pace, then run Voice sample again.\n\n"
             "What it says:\n  " + "\n  ".join(VOICE_LINES) + "\n\nNothing was posted. - Your Wax Whisperer robot",
             files)
     print("RESULT: emailed")
