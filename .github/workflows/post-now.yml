@@ -1,7 +1,7 @@
-name: Post now (first post)
+name: Post now
 
 on:
-  workflow_dispatch:           # emails her the first post now; posts it as soon as she approves
+  workflow_dispatch:           # makes a new picture post now; posts it as soon as she approves
 
 permissions:
   contents: write              # save the robot's memory (state.json) and generated photos
@@ -43,7 +43,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q -r requirements.txt
 
-      - name: Email her the post and wait for her answer (up to 30 minutes)
+      - name: Make a new post, email it to her and wait for her answer (up to 30 minutes)
         run: python run.py post-now
 
       - name: Anything due to post?
@@ -76,3 +76,4 @@ jobs:
             git pull -q --rebase
             git push -q
           fi
+
