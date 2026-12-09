@@ -174,6 +174,64 @@ def test_idea(wait_minutes=15):
     sys.exit(1)
 
 
+LAUNCH_CAPTION = """Smooth for weeks, not days.
+
+Waxing takes the hair out from the root, so it grows back slower, softer and finer - no daily razor, no stubble by tomorrow. Gentle, calm and quick, right here in Langley.
+
+\U0001F4C5 Book online anytime: tap the booking link in our bio
+\U0001F4CD Langley, BC
+.
+#waxing #langley #langleybc #langleywaxing #fraservalley #legwax #smoothskin #waxingsalon"""
+
+
+def post_now(image="samples/test-post.jpg", wait_minutes=30):
+    """Sends one finished post to her right now. If she approves within the wait, it is prepared
+    for posting immediately (the workflow then puts it on Instagram)."""
+    import time
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from waxbot import channel, robot, state as st
+    cfg = load_config()
+    c = channel.get(cfg)
+    state = st.load()
+    now = datetime.now(ZoneInfo(cfg["timezone"]))
+    pid = f"{now:%Y%m%d-%H%M}-launch"
+    post = {"id": pid, "slot_index": -1, "slot_time": now.isoformat(), "slot_hhmm": f"{now:%H:%M}",
+            "format": "image", "idea_id": "launch", "pillar": "brand", "status": "pending", "errors": 0,
+            "words": {"caption": LAUNCH_CAPTION, "h1": "Smooth", "h2": "for weeks, not days.", "ai_text": True},
+            "seed": 1, "style": "luxe", "ready_file": image, "created": now.isoformat(),
+            "media": {"source": "gemini", "photo": None, "ai_images": True, "photos": []},
+            "custom_idea": {"id": "launch", "custom": True, "brief": "launch post"}}
+    state["posts"].append(post)
+    c.send_post(pid, [ROOT / image], False, "First post - ready to go live tonight",
+                "CAPTION:\n" + LAUNCH_CAPTION + "\n(AI photo - Instagram will show its 'AI info' label)\n\n"
+                "Tap APPROVED and it goes on Instagram within a few minutes.", ["a", "s", "r"])
+    st.save(state)
+    print(f"Sent {pid}. Waiting up to {wait_minutes} minutes for her answer...")
+    deadline = time.time() + wait_minutes * 60
+    while time.time() < deadline:
+        for ev in c.poll(state):
+            if ev.get("kind") != "action" or ev.get("post_id") != pid:
+                continue
+            if ev["action"] == "a":
+                post["status"] = "approved"
+                post["slot_time"] = datetime.now(ZoneInfo(cfg["timezone"])).isoformat()
+                robot.stage_due(cfg, state, datetime.now(ZoneInfo(cfg["timezone"])))
+                c.send_text("Approved - posting it to Instagram now. You'll get the link in a few minutes.")
+                st.save(state)
+                print("RESULT: approved and staged")
+                return
+            post["status"] = "skipped"
+            c.send_text("OK - not posting it. Nothing went to Instagram.")
+            st.save(state)
+            print("RESULT: not approved")
+            return
+        time.sleep(20)
+    post["status"] = "expired"
+    st.save(state)
+    print("RESULT: no answer in time")
+
+
 def needs_voice():
     """Prints 'true' when this run will make a new Reel that should get her cloned voice,
     so the workflow only installs the (large) voice cloner when it is actually needed."""
@@ -196,4 +254,4 @@ def needs_voice():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
     {"tick": robot.tick, "publish-staged": robot.publish_staged, "sample": sample, "chatid": chatid,
-     "check": check, "test-approval": test_approval, "test-idea": test_idea, "needs-voice": needs_voice}[cmd]()
+     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "needs-voice": needs_voice}[cmd]()

@@ -17,6 +17,7 @@
 # ---------------------------------------------------------------------------
 
 - date: 2026-12-14
+  enabled: false          # gift cards - turn on (true) only if she sells them
   format: image
   idea: Holiday gift cards are available for any amount - the easiest gift for anyone who loves a little self-care. Add one when you book online.
   headline: The gift / of smooth.
@@ -29,9 +30,9 @@
 
 - date: 2027-02-08
   format: image
-  idea: Valentine's Day is Sunday - book your wax this week so you're smooth for the weekend. Gift cards make a thoughtful Valentine's gift too.
+  idea: Valentine's Day is Sunday - book your wax this week so you're smooth for the weekend.
   headline: Smooth for / Valentine's.
-  photo_scene: A spa still life with a few red roses, a cream gift card and a lit candle on white linen, soft romantic window light.
+  photo_scene: A spa still life with a few red roses and a lit candle on white linen, soft romantic window light.
 
 - date: 2027-02-13
   format: reel
@@ -44,6 +45,7 @@
   headline: Smooth for / your big day.
 
 - date: 2027-05-03
+  enabled: false          # gift cards - turn on (true) only if she sells them
   format: image
   idea: Mother's Day is Sunday, May 9. Spoil her with a Wax Whisperer gift card - any amount.
   headline: For the mom / who does it all.
@@ -55,6 +57,7 @@
   headline: Summer-ready, / no razor.
 
 - date: 2027-12-01
+  enabled: false          # gift cards - turn on (true) only if she sells them
   format: image
   idea: Holiday gift cards are available for any amount. The gift of smooth, beautifully simple.
   headline: The gift / of smooth.
