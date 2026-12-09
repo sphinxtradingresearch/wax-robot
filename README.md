@@ -8,9 +8,9 @@ Instagram at the scheduled time.
 
 Instagram: @the_wax_whisperer_ · Website: thewaxwhisperer.ca · Approvals: thewaxwhisperer@gmail.com
 
-She approves every post by email (YES / SKIP / REDO) until she has answered at least 50 posts with a
+She approves every post by email (tap APPROVED / NOT APPROVED / REDO, or reply yes / no / redo) until she has answered at least 50 posts with a
 90%+ approval rate. Then the robot emails her to choose: AUTO (post automatically - she still gets
-every post first and can reply SKIP or REDO) or KEEP <days> (keep approving; it asks again after
+every post first and can tap NOT APPROVED or REDO) or KEEP <days> (keep approving; it asks again after
 that many days). Her own ideas and special-day posts always wait for her YES.
 
 Cost: about $1-2 a month for Gemini photos; everything else is free (GitHub Actions, Meta's
@@ -22,7 +22,7 @@ Instagram API, Gmail, Gemini's free tier for writing).
 
 Every hour GitHub wakes the robot (`.github/workflows/waxbot.yml`). It:
 
-1. reads her email replies (YES / SKIP / REDO) and commands (PAUSE / RESUME / STATUS)
+1. reads her email answers (APPROVED / NOT APPROVED / REDO, or typed yes / no / redo) and commands (PAUSE / RESUME / STATUS)
 2. publishes any post that is due and approved (or automatic once she chooses AUTO)
 3. makes posts for the next 7 days of time slots and emails each one to her
 4. once a week reads each post's reach; after about 8 weeks it swaps her weakest time slot for a
@@ -73,7 +73,11 @@ Her account @the_wax_whisperer_ must be a **Business** or **Creator** account
 
 ### 3. Email approval (Gmail) - run from YOUR Gmail, approvals go to HER
 The robot sends from your Gmail account and emails every post to **thewaxwhisperer@gmail.com**.
-She replies with one word: **YES** (approve) · **SKIP** · **REDO** (make a different one). Her replies
+Posts arrive **5 at a time in one email** (`approval.batch_size` in config.yaml; set 1 for one email per post). She taps **APPROVE ALL** once, or answers single posts with the buttons under each one. A batch goes out early if a post is less than 2 days away. Her **IDEA** emails skip the line: the idea takes the next slot at least 6 hours away, and the post that was there moves one week later (she gets an email saying what moved).
+
+Every Monday morning she gets a **weekly report**: followers, accounts reached, profile visits, booking-link taps, and views/likes/saves/shares for each post (needs the insights permission on the Meta app).
+
+Each email has three buttons: **APPROVED** · **NOT APPROVED** · **REDO** (make a different one). Tapping one opens a reply that is already filled in; she just taps **Send**. Or she can type **yes**, **no** or **redo** (extra words after it are fine, e.g. "Yes, go ahead"). Her replies
 land in your inbox, where the robot reads them. You never need her Gmail password.
 To stop everything she (or you) sends an email with the subject **PAUSE** (later **RESUME**);
 **STATUS** lists what's coming up. Only replies from her address or yours are obeyed.
@@ -170,7 +174,8 @@ Never use AI to fake results (before/afters) or reviews. Reviews come only from 
 ---
 
 ### 6. Test, then switch on
-1. **Actions → Test approval → Run workflow**: she gets the test post by email, replies YES, and
+1. **Actions → Test idea → Run workflow** (any time, even before Instagram is connected): she emails an IDEA, you run this, and she gets her idea back as a finished post with the buttons. Practice only: nothing is saved or posted.
+1. **Actions → Test approval → Run workflow**: she gets the test post by email, taps APPROVED then Send, and
    receives "Test passed".
 2. **Actions → Wax Whisperer robot → Enable / Run workflow**: the first week of posts arrives in her
    inbox within a few minutes. From then on it runs by itself every hour.
@@ -202,7 +207,7 @@ thewaxwhisperer.ca on screen.
 
 | She wants to… | She does… |
 | --- | --- |
-| Approve / skip / redo a post | Reply YES, SKIP or REDO to its email |
+| Approve / skip / redo a post | Tap APPROVED, NOT APPROVED or REDO in its email (or reply yes / no / redo) |
 | Go automatic / back to approving | Email with subject AUTO or MANUAL |
 | Suggest a post | Email with subject IDEA (+ optional photo, date, headline) |
 | Plan a holiday post | Add it to `specials.yaml` |

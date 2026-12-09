@@ -10,7 +10,7 @@ business:
   city: "Langley"
   booking_url: "https://app.acuityscheduling.com/schedule/e1de9c7d"   # Acuity booking page (put this in her Instagram bio)
   booking_cta: "Book at thewaxwhisperer.ca (link in bio)"
-  dm_keyword: "WAX"                   # "DM me WAX for this week's openings"
+  dm_keyword: "WAX"                   # no longer used: posts send people to the booking link in the bio
   services:                           # <-- fill in her real menu and prices
     - "Brow shaping"
     - "Lip and chin"
@@ -43,13 +43,13 @@ schedule:
     - { day: wed, time: "12:00", format: image }
     - { day: thu, time: "09:00", format: reel }
     - { day: sun, time: "19:30", format: image }
-  days_ahead: 7               # how far ahead posts are made and sent for approval
+  days_ahead: 10              # how far ahead posts are made (enough for a batch of 5)
   learn_after_posts: 32       # about 8 weeks at 4 posts/week
   # Times the robot may try when it swaps out the weakest slot (once every 4 weeks)
   candidate_times: ["07:30", "11:30", "13:00", "17:00", "20:00", "20:30"]
 
 approval:
-  channel: "email"            # "email" (reply YES / SKIP / REDO) or "telegram" (buttons)
+  channel: "email"            # "email" (buttons: APPROVED / NOT APPROVED / REDO) or "telegram"
   approver_emails: ["thewaxwhisperer@gmail.com"]   # posts are emailed here; replies from here (and the robot's own Gmail) are obeyed
   # She approves every post until she has answered at least this many, with this approval rate.
   # Then she gets an email: go fully automatic, or keep approving and be asked again in N days.
@@ -57,6 +57,9 @@ approval:
   auto_min_rate: 0.90
   default_checkin_days: 30
   late_grace_hours: 20        # an approval that comes late still posts if within this many hours
+  batch_size: 5               # posts are sent together in one email (APPROVE ALL, or answer each one).
+                              # 1 = one email per post. A batch also goes out early if a post is <2 days away.
+  idea_lead_hours: 6          # her emailed IDEA takes the next slot at least this many hours away
 
 ai:
   provider: "gemini"                  # "gemini" (free tier) or "none" (built-in templates only)
@@ -93,3 +96,8 @@ photos:
   #   pexels - free stock photos (needs PEXELS_API_KEY)
   sources: ["gemini", "ai"]
   gemini_model: "gemini-2.5-flash-image"   # copy the current image model name from aistudio.google.com if this changes
+
+stats:
+  weekly_report: true         # Monday-morning email: followers, reach, profile visits, booking-link taps, best posts
+  report_day: mon
+  report_hour: 8
