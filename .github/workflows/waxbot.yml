@@ -91,9 +91,12 @@ jobs:
         run: |
           git config user.name "wax-robot"
           git config user.email "wax-robot@users.noreply.github.com"
-          git add -A state.json photos/_auto photos/specials clips/specials voice/generated 2>/dev/null || true
+          for p in state.json photos/_auto photos/specials clips/specials voice/generated; do
+            if [ -e "$p" ]; then git add -A "$p"; fi
+          done
           if ! git diff --cached --quiet; then
             git commit -q -m "robot: update $(date -u +%F-%H%M)"
             git pull -q --rebase
             git push -q
           fi
+
