@@ -53,7 +53,7 @@ approval:
   channel: "email"            # "email" (buttons: APPROVED / NOT APPROVED / REDO) or "telegram"
   approver_emails: ["thewaxwhisperer@gmail.com"]   # posts are emailed here; replies from here (and the robot's own Gmail) are obeyed
   admin_email: "sphinxtradingresearch@gmail.com"    # gets an URGENT email whenever the robot is stuck or doesn't understand her
-  # She approves every post until she has answered at least this many, with this approval rate.
+  review_copy_to: ["sphinxtradingresearch@gmail.com"] # She approves every post until she has answered at least this many, with this approval rate.
   # Then she gets an email: go fully automatic, or keep approving and be asked again in N days.
   auto_after_posts: 50
   auto_min_rate: 0.90
