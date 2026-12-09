@@ -1,3 +1,4 @@
+
 name: Wax Whisperer robot
 
 on:
@@ -56,12 +57,12 @@ jobs:
           path: |
             ~/.cache/huggingface
             ~/.cache/pip
-          key: chatterbox-v1
+          key: chatterbox-v2
 
       - name: Install the voice cloner (Chatterbox, CPU)
         if: steps.voice.outputs.needed == 'true'
         run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q chatterbox-tts || echo "Voice cloner could not be installed - Reels will use music only"
 
       - name: Run the robot (approvals, new posts, prepare due posts)
@@ -99,4 +100,3 @@ jobs:
             git pull -q --rebase
             git push -q
           fi
-
