@@ -69,7 +69,37 @@ def _save(content: bytes, name: str) -> Path:
     return p
 
 
-def prompt_for(idea: dict, ratio: str) -> tuple[str, str]:
+STYLED = ("Photorealistic editorial photo for a luxury waxing studio. {scene} "
+          "{light} Colour palette: {mood}. Shallow depth of field with a soft, creamy blurred background. "
+          "Natural skin texture, realistic hands, adults only. Elegant, professional, high-end spa mood, "
+          "like a beauty magazine. Shot on a 50mm lens at f/2. Vertical {ratio} format. Keep the top third "
+          "and the bottom fifth of the frame soft and uncluttered for text. No text, no logos, no watermark.")
+
+
+CARTOON = ("A warm, funny hand-drawn illustration in a coloured-pencil and gouache storybook style, "
+           "soft beige and pink tones, expressive friendly characters, adults only, tasteful and family-friendly. "
+           "{scene} The setting is a clean, cozy waxing studio unless the scene says otherwise. "
+           "Vertical {ratio} format. Keep the top quarter of the picture plain and simple for a caption. "
+           "No text, no letters, no speech bubbles, no logos.")
+
+
+def prompt_for(idea: dict, ratio: str, style: dict | None = None) -> tuple[str, str]:
+    if idea.get("layout") == "funny":
+        return "cartoon", CARTOON.format(scene=idea.get("scene", ""), ratio=ratio)
+    if style and style.get("scene") == "holiday":
+        from .styles import PALETTES
+        pal = PALETTES[style["palette"]]
+        light = "Low, warm candlelight." if pal["dark"] else "Soft, flattering natural light."
+        return "holiday", STYLED.format(scene=idea.get("scene", ""), light=light, mood=pal["mood"], ratio=ratio)
+    if style:
+        from .styles import PALETTES, SCENES
+        pal = PALETTES[style["palette"]]
+        light = ("Low, warm candlelight with rich shadows." if pal["dark"]
+                 else "Soft, flattering natural window light with gentle shadows.")
+        scene = SCENES[style["scene"]][1]
+        if idea.get("custom") and idea.get("scene"):
+            scene = idea["scene"]
+        return style["scene"], STYLED.format(scene=scene, light=light, mood=pal["mood"], ratio=ratio)
     if idea.get("custom"):
         scene = idea.get("scene") or (f"A calm still life that suits this post: {idea['brief']} "
                                       "Show the studio, products, flowers or hands only, no faces.")
@@ -126,13 +156,15 @@ def _pexels(query: str, rnd: random.Random) -> Path | None:
     return _save(img.content, f"pexels-{ph['id']}.jpg") if img.ok else None
 
 
-def fetch(idea: dict, fmt: str, rnd: random.Random) -> tuple[Path | None, str]:
+def fetch(idea: dict, fmt: str, rnd: random.Random, style: dict | None = None) -> tuple[Path | None, str]:
     """Returns (photo path relative to the project, source name)."""
     if idea.get("photo") == "results":          # before/after: only her real photos, never AI or stock
         return None, ""
     cfg = load_config().get("photos", {})
     ratio = "9:16" if fmt == "reel" else "4:5"
-    key, prompt = prompt_for(idea, ratio)
+    key, prompt = prompt_for(idea, ratio, style)
+    if idea.get("photo_note"):                       # her REDO note, e.g. "with flowers"
+        prompt = prompt.replace(" No text,", f" Also: {idea['photo_note']}. No text,", 1)
     for src in cfg.get("sources", ["gemini", "ai"]):
         try:
             if src == "gemini":
@@ -140,7 +172,7 @@ def fetch(idea: dict, fmt: str, rnd: random.Random) -> tuple[Path | None, str]:
             elif src == "ai":
                 p = _pollinations(prompt, ratio, rnd)
             elif src == "pexels":
-                p = _pexels(STOCK_QUERY[key], rnd)
+                p = _pexels(STOCK_QUERY.get(key, "spa waxing"), rnd)
             else:
                 p = None
         except Exception as e:  # noqa: BLE001 - try the next source

@@ -37,7 +37,9 @@ def reference() -> Path | None:
         src = VOICE_DIR / f"reference{ext}"
         if src.exists():
             import subprocess
-            subprocess.run(["ffmpeg", "-y", "-i", str(src), "-ac", "1", "-ar", "24000", str(wav)], capture_output=True)
+            subprocess.run(["ffmpeg", "-y", "-i", str(src), "-af",       # trim silence at the start, max 30 s
+                            "silenceremove=start_periods=1:start_threshold=-45dB", "-t", "30",
+                            "-ac", "1", "-ar", "24000", str(wav)], capture_output=True)
             return wav if wav.exists() else None
     return None
 

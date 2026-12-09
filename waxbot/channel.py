@@ -31,6 +31,24 @@ YES = {"yes", "y", "approve", "approved", "ok", "okay", "yep", "yeah", "yup", "g
        "perfect", "great", "love", "lovely", "go", "absolutely", "definitely", "\U0001F44D"}
 SKIP = {"skip", "no", "nope", "pass", "don't", "dont"}
 REDO = {"redo", "remake", "again", "new", "another", "change"}
+REVISE = {"make", "use", "swap", "replace", "more", "less", "shorter", "longer", "different", "fix", "edit",
+          "switch", "add", "remove", "drop", "try", "can", "could", "please"}
+REDO_PROMPT = "What should change? (leave empty for a brand-new post)"
+
+
+def _note(msg) -> str:
+    """Her instructions in a REDO reply, e.g. 'change calm to warm' or 'new background'."""
+    text, _ = _body_and_files(msg)
+    out = []
+    for line in text.splitlines():
+        t = line.strip()
+        low = t.lower()
+        if low.startswith(("cheers", "thanks", "thank you", "--", "sent from", "regards", "best,", "xo")):
+            break
+        if not t or low.strip(" .!") in ("redo",) or REDO_PROMPT.lower()[:20] in low:
+            continue
+        out.append(re.sub(r"^redo\b[\s:,\-]*", "", t, flags=re.I))
+    return " ".join(x for x in out if x).strip()[:500]
 
 
 # ====================================================================== email
@@ -44,6 +62,25 @@ class EmailChannel:
         listed = cfg.get("approval", {}).get("approver_emails", [])
         self.approvers = {a.strip().lower() for a in ([self.user or ""] + listed + ([extra] if extra else [])) if a}
         self.to = extra or (listed[0] if listed else self.user)
+        self.admin = cfg.get("approval", {}).get("admin_email") or self.user
+
+    def alert(self, what, details=""):
+        """URGENT email to the admin (him) when the robot is stuck or didn't understand her."""
+        if not self.enabled():
+            print("[alert]", what, details)
+            return
+        msg = EmailMessage()
+        msg["From"] = f"Wax Whisperer Robot <{self.user}>"
+        msg["To"] = self.admin
+        msg["Subject"] = f"URGENT - Wax robot: {what}"[:150]
+        msg["X-Priority"] = "1"
+        msg["Importance"] = "High"
+        msg[ROBOT_HEADER] = "1"
+        msg.set_content(f"{what}\n\n{details}\n\nThe robot is waiting on you - reply to her or fix it on GitHub.\n"
+                        "- Your Wax Whisperer robot")
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+            s.login(self.user, self.pw)
+            s.send_message(msg)
 
     def enabled(self):
         return bool(self.user and self.pw)
@@ -72,7 +109,8 @@ class EmailChannel:
 
     def _button(self, label, subject, color):
         from urllib.parse import quote
-        href = f"mailto:{self.user}?subject={quote(subject)}&body={quote(label)}"
+        body = f"{label}\n\n{REDO_PROMPT}\n\n" if label == "REDO" else label
+        href = f"mailto:{self.user}?subject={quote(subject)}&body={quote(body)}"
         return (f'<a href="{href}" style="display:inline-block;margin:4px 6px 4px 0;padding:12px 18px;'
                 f'border-radius:6px;background:{color};color:#ffffff;text-decoration:none;'
                 f'font:bold 15px Arial,sans-serif;letter-spacing:1px">{label}</a>')
@@ -83,7 +121,8 @@ class EmailChannel:
         tag = f"[{TAG} {post_id}]"
         auto = "a" not in actions
         typed = ("This will post automatically. To stop it, reply NO (or REDO for a different one)."
-                 if auto else "Reply with one word:  YES (approve)  ·  NO (don't post)  ·  REDO (make a different one)")
+                 if auto else "Reply:  YES (approve)  ·  NO (don't post)  ·  REDO (make a different one)\n"
+                 "Or REDO plus what to change, e.g. \"REDO change calm to warm\" or \"REDO new background\".")
         text = f"{head}\n\n{body}\n\n{typed}\n\n- Your Wax Whisperer robot"
         buttons = ("" if auto else self._button("APPROVED", f"{tag} APPROVED", "#2e7d4f")) + \
             self._button("NOT APPROVED", f"{tag} NOT APPROVED", "#9b3b3b") + \
@@ -95,7 +134,8 @@ class EmailChannel:
                 f'<p style="font-size:16px;margin:0 0 6px"><b>{h.escape(head)}</b></p>'
                 f'<p style="margin:0 0 4px">Tap one, then press <b>Send</b>:</p><div>{buttons}</div>{preview}'
                 f'<p style="white-space:pre-line;margin-top:12px">{h.escape(body)}</p>'
-                f'<p style="color:#8a7a70;font-size:12px">Or just reply with one word: YES, NO or REDO.<br>'
+                f'<p style="color:#8a7a70;font-size:12px">Or reply YES, NO or REDO. Want just one thing changed? '
+                f'Tap REDO and write it, e.g. <i>change calm to warm</i>, <i>new background</i>, <i>make it pink</i>.<br>'
                 f'- Your Wax Whisperer robot</p></div>')
         self._send_post_mail(f"{tag} {head}", text, html, files, inline=not is_video)
 
@@ -132,7 +172,9 @@ class EmailChannel:
                 f'<p style="margin:0 0 6px">Happy with all of them? Tap once, then press <b>Send</b>:</p>{top}'
                 f'<p style="color:#8a7a70;font-size:12px;margin:6px 0 0">Or answer each post with its own buttons below. '
                 f'Posts you don\'t answer still need your OK before they go out.</p>{"".join(parts)}'
-                f'<p style="color:#8a7a70;font-size:12px">Or reply YES to approve them all.<br>- Your Wax Whisperer robot</p></div>')
+                f'<p style="color:#8a7a70;font-size:12px">Or reply YES to approve them all. Want one thing changed on a post? '
+                f'Tap its REDO and write it, e.g. <i>change calm to warm</i>, <i>new background</i>, <i>make it pink</i>.'
+                f'<br>- Your Wax Whisperer robot</p></div>')
         text += ["Reply YES to approve them all, or use the buttons in the email.", "", "- Your Wax Whisperer robot"]
         if not self.enabled():
             print("[email off]", subject, "\n", "\n".join(text))
@@ -223,7 +265,15 @@ class EmailChannel:
                     if sender not in self.approvers:
                         continue                              # ignore anyone else
                     ev = _parse(msg)
+                    if not ev and sender != (self.user or "").lower():   # from her, but nothing the robot knows
+                        text, _ = _body_and_files(msg)
+                        subj = msg.get("Subject", "")
+                        ev = {"kind": "unknown", "subject": subj, "text": text.strip()[:1500], "from": sender,
+                              "tagged": bool(re.search(rf"\[{TAG}", subj))}
                     if ev:
+                        if sender == (self.user or "").lower() and ev.get("kind") == "unclear":
+                            continue                              # his own odd replies: ignore
+                        ev.setdefault("from", sender)
                         events.append(ev)
         finally:
             try:
@@ -306,13 +356,13 @@ def _parse(msg):
         if rest.startswith("APPROVED"):
             return {"kind": "action", "action": "a", "post_id": post_id}
         if rest.startswith("REDO"):
-            return {"kind": "action", "action": "r", "post_id": post_id}
+            return {"kind": "action", "action": "r", "post_id": post_id, "note": _note(msg)}
         if word in YES or first in YES:
             return {"kind": "action", "action": "a", "post_id": post_id}
         if word in SKIP or first in SKIP:
             return {"kind": "action", "action": "s", "post_id": post_id}
-        if word in REDO or first in REDO:
-            return {"kind": "action", "action": "r", "post_id": post_id}
+        if word in REDO or first in REDO or first in REVISE:
+            return {"kind": "action", "action": "r", "post_id": post_id, "note": _note(msg)}
         if "\U0001F44D" in word:
             return {"kind": "action", "action": "a", "post_id": post_id}
         if post_id not in ("mode",) and word:
@@ -347,6 +397,9 @@ class TelegramChannel:
 
     def send_text(self, text, subject=None, buttons=None):
         telegram.send_text(text)
+
+    def alert(self, what, details=""):
+        telegram.send_text(f"URGENT: {what}\n{details[:800]}")
 
     def send_batch(self, batch_id, items):
         for it in items:

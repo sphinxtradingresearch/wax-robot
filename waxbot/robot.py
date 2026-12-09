@@ -6,6 +6,7 @@
 """
 import os
 import random
+import re
 import shutil
 import statistics
 import time
@@ -15,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import captions, channel, graphics, instagram, luxe, photosource, reels, specials, state as st, voice
+from . import captions, channel, graphics, instagram, luxe, photosource, reels, specials, state as st, styles, voice
 from .config import ROOT, load_config
 from .ideas import IDEAS, pick_idea
 
@@ -126,7 +127,9 @@ def render_image(post, cfg) -> list[str]:
 def choose_luxe_media(idea, fmt, state, rnd) -> dict:
     """Her own photo/clip first, then a generated photo (Gemini, then free fallbacks), plus music."""
     recent = recently_used_media(state)
-    media = {"photo": None, "clip": None, "music": None, "source": "design"}
+    style = styles.pick(state, idea, rnd)
+    media = {"photo": None, "clip": None, "music": None, "source": "design", "style": style,
+             "palette": style["palette"]}
     tracks = sorted(p for p in (ROOT / "music").glob("*") if p.suffix.lower() in reels.AUDIO_EXT)
     if fmt == "reel" and idea.get("clip_path") and (ROOT / idea["clip_path"]).exists():  # her video for this idea
         media.update(clip=idea["clip_path"], source="own", photos=[], ai_images=False,
@@ -152,7 +155,7 @@ def choose_luxe_media(idea, fmt, state, rnd) -> dict:
     elif own and (own[0].name not in recent or idea.get("photo") == "results"):
         media.update(photo=str(own[0].relative_to(ROOT)), source="own")
     else:
-        path, src = photosource.fetch(idea, fmt, rnd)
+        path, src = photosource.fetch(idea, fmt, rnd, media.get("style"))
         if path:
             media.update(photo=str(path), source=src)
         elif own:
@@ -167,11 +170,11 @@ def choose_luxe_media(idea, fmt, state, rnd) -> dict:
 
 def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = frozenset(),
               idea_override: dict | None = None, send_now: bool = False) -> dict:
-    idea = idea_override or pick_idea(state, cfg)
+    idea = idea_override or pick_idea(state, cfg, fmt)
     if not idea_override and idea["id"] in avoid:        # "remake" asked for something different
         state["used_ideas"].append(idea["id"])
-        idea = pick_idea(state, cfg)
-    words = captions.write_words(idea, fmt, cfg)
+        idea = pick_idea(state, cfg, fmt)
+    words = captions.write_words(idea, fmt, cfg, state)
     seed = random.randint(1, 10**6)
     n_scenes = len(words["slides"]) + 2
     post = {
@@ -184,6 +187,8 @@ def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = fr
                   else reels.pick_media(idea, n_scenes, recently_used_media(state), random.Random(seed))),
         "created": datetime.now(ZoneInfo(cfg["timezone"])).isoformat(),
     }
+    post["words"]["palette"] = post["media"].get("palette", "cream")
+    post["words"]["layout"] = idea.get("layout", "luxe")
     if fmt == "reel" and str(cfg["reels"].get("voiceover", "off")).lower() == "clone" \
             and not post["media"].get("clip_has_voice") and voice.clone_available() \
             and random.Random(seed).random() < float(cfg["reels"].get("voiceover_share", 0.5)):
@@ -297,7 +302,7 @@ def ensure_queue(cfg, state, now):
             else:
                 make_post(cfg, state, idx, dt, fmt)
         except Exception as e:  # noqa: BLE001
-            ch().send_text(f"Could not make the post for {nice_time(iso)}: {e}")
+            ch().alert(f"Could not make the post for {nice_time(iso)}", str(e)[:800])
             raise
 
 
@@ -432,21 +437,36 @@ def handle_updates(cfg, state):
                 post["status"] = "replaced"
                 if needed_ok:
                     _record(state, post, "r", now)
-                c.ack(ev, "Making a new one...")
+                note = (ev.get("note") or "").strip()
+                if note:
+                    c.ack(ev, "Making your changes...")
+                    try:
+                        revise_post(cfg, state, post, note)
+                        continue
+                    except Exception as e:  # noqa: BLE001 - fall back to a brand-new post
+                        c.alert("Couldn't make her requested change",
+                                f"Post: {nice_time(post['slot_time'])}\nShe asked: {note}\nError: {str(e)[:300]}\n\n"
+                                "She was sent a fresh version instead.")
+                        c.send_text("I couldn't make that exact change, so here's a fresh version - "
+                                    "and I've passed your note on so it can be sorted out.")
+                else:
+                    c.ack(ev, "Making a new one...")
                 dt = datetime.fromisoformat(post["slot_time"])
                 make_post(cfg, state, post["slot_index"], dt, post["format"], avoid={post["idea_id"]},
                           idea_override=post.get("custom_idea"), send_now=True)
         elif ev["kind"] == "idea":
             take_idea(cfg, state, now, ev)
-        elif ev["kind"] == "unclear" and ev["post_id"].startswith("batch-"):
-            c.send_text("Sorry, I didn't understand that. In the email with all the posts, tap APPROVE ALL, "
-                        "or use the buttons under each post (or reply YES to approve them all).")
-        elif ev["kind"] == "unclear":
-            post = st.find_post(state, ev["post_id"])
-            if post and post["status"] in ("pending", "scheduled"):
-                c.send_text(f"Sorry, I didn't understand \"{ev['said']}\" for the post on {nice_time(post['slot_time'])}. "
-                            "Please open that post's email and tap APPROVED, NOT APPROVED or REDO "
-                            "(or reply with just YES, NO or REDO).")
+        elif ev["kind"] in ("unclear", "unknown") and _just_thanks(ev.get("said") or ev.get("text") or ""):
+            continue                                       # "thank you!" / "ok" - nothing to do
+        elif ev["kind"] in ("unclear", "unknown"):
+            post = st.find_post(state, ev.get("post_id", "")) if ev.get("post_id") else None
+            about = f" about the post for {nice_time(post['slot_time'])}" if post else ""
+            said = ev.get("said") or ev.get("text") or ""
+            c.alert(f"She wrote something I didn't understand{about}",
+                    f"Subject: {ev.get('subject', ev.get('post_id', ''))}\nFrom: {ev.get('from', '')}\n\n{said}")
+            if ev["kind"] == "unclear" or ev.get("tagged"):
+                c.send_text("Thanks - I've passed your message on and it'll be sorted out for you. "
+                            "Nothing else you need to do.")
         elif ev["kind"] == "command":
             if ev["cmd"] == "pause":
                 state["paused"] = True
@@ -464,6 +484,103 @@ def handle_updates(cfg, state):
                 c.send_text(f"Status - {mode}{' (PAUSED)' if state['paused'] else ''}\n"
                             f"Approval rate: {rate:.0%} of the last {n} posts\n\n" + "\n".join(lines))
     check_mode_gate(cfg, state, now)
+
+
+def _just_thanks(text: str) -> bool:
+    t = re.sub(r"[^a-z' ]", " ", (text or "").lower()).split()
+    return 0 < len(t) <= 6 and t[0] in ("thanks", "thank", "thx", "ty", "ok", "okay", "great", "awesome", "love",
+                                         "perfect", "cool", "nice", "lovely", "amazing", "yay", "wow", "k")
+
+
+# ---------------------------------------------------------------- her REDO notes
+PHOTO_WORDS = ("photo", "picture", "pic", "image", "background", "backdrop", "scene")
+PALETTE_WORDS = {"blush": ("pink", "blush", "rose"), "sage": ("green", "sage"), "lavender": ("purple", "lavender", "lilac"),
+                 "champagne": ("gold", "champagne"), "terracotta": ("orange", "terracotta", "rust"),
+                 "mocha": ("dark", "darker", "brown", "mocha", "moody"), "cream": ("cream", "beige", "light", "lighter", "white")}
+TEXT_FIELDS = ("kicker", "h1", "h2", "hook", "caption", "voiceover")
+
+
+def _swaps(note: str) -> list[tuple[str, str]]:
+    """'change calm to warm', 'replace "calm" with "warm"', 'calm -> warm'"""
+    pairs = []
+    for m in re.finditer(r'(?:change|replace|swap)\s+["\u201c\u2018\']?(.+?)["\u201d\u2019\']?\s+(?:to|with|for)\s+'
+                         r'["\u201c\u2018\']?(.+?)["\u201d\u2019\']?(?=$|[.;,]\s|\s+and\s)', note, re.I):
+        pairs.append((m.group(1).strip(), m.group(2).strip()))
+    for m in re.finditer(r'["\u201c]?([\w\' ]+?)["\u201d]?\s*(?:->|\u2192)\s*["\u201c]?([\w\' ]+)["\u201d]?', note):
+        pairs.append((m.group(1).strip(), m.group(2).strip()))
+    return pairs
+
+
+def _swap_in(text: str, old: str, new: str) -> str:
+    def fix(m):
+        w = m.group(0)
+        return new[:1].upper() + new[1:] if w[:1].isupper() else new[:1].lower() + new[1:]
+    return re.sub(rf"\b{re.escape(old)}\b", fix, text, flags=re.I)
+
+
+def revise_post(cfg, state, post, note):
+    """Keeps the post and changes only what she asked: words swapped, new photo, new colour, or a rewrite."""
+    import copy
+    low = note.lower()
+    new = copy.deepcopy(post)
+    for k in ("unsent", "batch", "_counted", "files", "site_files"):
+        new.pop(k, None)
+    new["id"] = f"{post['id'].split('-v')[0]}-v{sum(1 for p in state['posts'] if p['id'].startswith(post['id'].split('-v')[0]))}"
+    new["revised_from"], new["note"] = post["id"], note
+    words, changed = new["words"], []
+    pairs = _swaps(note)
+    for old, rep_ in pairs:
+        hit = False
+        for f in TEXT_FIELDS:
+            if words.get(f) and re.search(rf"\b{re.escape(old)}\b", words[f], re.I):
+                words[f] = _swap_in(words[f], old, rep_)
+                hit = True
+        for lst in ("slides", "pairs"):
+            for i, item in enumerate(words.get(lst, [])):
+                if isinstance(item, list):
+                    words[lst][i] = [_swap_in(x, old, rep_) for x in item]
+                else:
+                    words[lst][i] = _swap_in(item, old, rep_)
+        changed.append(f'"{old}" \u2192 "{rep_}"' + ("" if hit else " (that word wasn't in the post)"))
+    leftover = note
+    for old, rep_ in pairs:
+        leftover = re.sub(rf"(?:change|replace|swap)?\s*[\"\u201c']?{re.escape(old)}[\"\u201d']?\s*(?:to|with|for|->|\u2192)\s*"
+                          rf"[\"\u201c']?{re.escape(rep_)}[\"\u201d']?", " ", leftover, flags=re.I)
+    leftover = re.sub(r"\s+(and|,)\s*$|^\s*(and|,)\s+", "", leftover.strip(" .,;")).strip()
+    want_photo = any(w in low for w in PHOTO_WORDS)
+    pal = next((k for k, ws in PALETTE_WORDS.items() if any(re.search(rf"\b{w}\b", low) for w in ws)), None)
+    if pal and any(w in low for w in ("colour", "color", "tone", "make it", "palette", "background")) or \
+            (pal and not pairs):
+        words["palette"] = pal
+        new["media"]["palette"] = pal
+        changed.append(f"colours \u2192 {pal}")
+    if want_photo and not new["media"].get("source") == "own":
+        idea = post.get("custom_idea") or next((i for i in IDEAS if i["id"] == post["idea_id"]), {"id": post["idea_id"]})
+        idea = dict(idea)
+        photo_note = re.sub(r"\b(new|different|another|change|the|a|background|photo|picture|pic|image|please)\b",
+                            " ", leftover, flags=re.I).strip(" ,.")
+        style = {"palette": new["media"].get("palette", "cream"),
+                 "scene": new["media"].get("style", {}).get("scene", "leg")}
+        if photo_note and len(photo_note) > 3:
+            idea["photo_note"] = photo_note
+        path, src = photosource.fetch(idea, post["format"], random.Random(), style)
+        if path:
+            new["media"].update(photo=str(path), source=src, style=style, photos=[str(path)])
+            changed.append("new photo")
+        leftover = ""                                   # the rest of the note described the photo
+    elif leftover and not (pal and len(leftover.split()) <= 4):
+        words.update(captions.revise(words, leftover, cfg))
+        changed.append(f"rewrote: {leftover}")
+    if not changed:
+        raise RuntimeError("nothing to change")
+    new["status"] = "scheduled" if (st.auto_mode(state, cfg) and not new.get("custom_idea")) else "pending"
+    post["status"] = "replaced"
+    state["posts"].append(new)
+    preview, is_video = render_preview(new, cfg)
+    head, body, actions = describe(new, state, cfg)
+    head = "Updated: " + head.split(": ", 1)[-1]
+    ch().send_post(new["id"], preview, is_video, head, "Changed: " + "; ".join(changed) + "\n\n" + body, actions)
+    return new
 
 
 def answer_batch(cfg, state, now, ev):
@@ -506,6 +623,7 @@ def stage_due(cfg, state, now):
             why = "approved" if post["status"] == "pending" else "published"
             post["status"] = "expired"
             ch().send_text(f"Missed: the post for {nice_time(post['slot_time'])} was not {why} in time.")
+            ch().alert(f"Missed post: {nice_time(post['slot_time'])} was not {why} in time")
             continue
         if post["status"] == "pending" or state["paused"]:
             continue
@@ -535,7 +653,7 @@ def stage_due(cfg, state, now):
             post["errors"] = post.get("errors", 0) + 1
             if post["errors"] >= 3:
                 post["status"] = "failed"
-            ch().send_text(f"Problem preparing {nice_time(post['slot_time'])} (try {post['errors']} of 3): {str(e)[:300]}")
+            ch().alert(f"Problem preparing {nice_time(post['slot_time'])} (try {post['errors']} of 3)", str(e)[:800])
 
 
 def publish_staged(cfg=None, state=None):
@@ -575,7 +693,7 @@ def publish_staged(cfg=None, state=None):
                 post["errors"] = post.get("errors", 0) + 1
                 if post["errors"] >= 3:
                     post["status"] = "failed"
-                ch().send_text(f"Problem posting {nice_time(post['slot_time'])} "
+                ch().alert(f"Problem posting {nice_time(post['slot_time'])} "
                                f"(try {post['errors']} of 3): {str(e)[:300]}")
     finally:
         if own_state:
@@ -696,7 +814,7 @@ def tick():
                 ch().send_text(msg)
                 state["warned_token"] = True
         except Exception as e:  # noqa: BLE001
-            ch().send_text(f"Could not renew the Instagram login: {str(e)[:200]}")
+            ch().alert("Could not renew the Instagram login", str(e)[:800])
         handle_updates(cfg, state)
         stage_due(cfg, state, now)
         ensure_queue(cfg, state, now)

@@ -25,6 +25,28 @@ MUTED = (154, 117, 82)
 CREAM = (246, 238, 230)
 
 
+class palette:
+    """with palette(name): ... temporarily switches the text and wash colours."""
+    def __init__(self, name):
+        self.name = name or "cream"
+
+    def __enter__(self):
+        from .styles import PALETTES
+        global INK, GOLD, MUTED, CREAM, FRAME
+        self.saved = (INK, GOLD, MUTED, CREAM, FRAME)
+        p = PALETTES.get(self.name, PALETTES["cream"])
+        INK, GOLD, MUTED, CREAM = p["ink"], p["gold"], p["muted"], p["wash"]
+        FRAME = p["ink"]
+        return self
+
+    def __exit__(self, *exc):
+        global INK, GOLD, MUTED, CREAM, FRAME
+        INK, GOLD, MUTED, CREAM, FRAME = self.saved
+
+
+FRAME = INK
+
+
 def _font(kind: str, px: int) -> ImageFont.FreeTypeFont:
     name = {"serif": "lux-serif.ttf", "italic": "lux-serif-italic.ttf", "caps": "lux-caps.ttf"}[kind]
     return ImageFont.truetype(str(FONTS / name), px)
@@ -57,7 +79,7 @@ def veil(size) -> Image.Image:
                 a = a0 + (a1 - a0) * (t - t0) / (t1 - t0)
                 break
         d.line([(0, y), (w, y)], fill=CREAM + (int(a * 255),))
-    d.rectangle([34, 34, w - 35, h - 35], outline=INK + (72,), width=2)
+    d.rectangle([34, 34, w - 35, h - 35], outline=FRAME + (72,), width=2)
     return layer
 
 
@@ -124,6 +146,109 @@ def cta_items(cfg, w, h, tall):
 
 # ------------------------------------------------------------------ still image post
 def compose_image(photo_path: Path, words: dict, cfg: dict, out: Path, size=(1080, 1350)) -> Path:
+    layout = words.get("layout", "luxe")
+    with palette(words.get("palette")):
+        if layout == "funny":
+            return compose_funny(photo_path, words, cfg, out, size)
+        if layout == "greeting":
+            return compose_greeting(photo_path, words, cfg, out, size)
+        return _compose_image(photo_path, words, cfg, out, size)
+
+
+def _var_font(name: str, px: int, weight: str = "Bold") -> ImageFont.FreeTypeFont:
+    f = ImageFont.truetype(str(FONTS / name), px)
+    try:
+        f.set_variation_by_name(weight)
+    except Exception:  # noqa: BLE001 - static font
+        pass
+    return f
+
+
+def _wrap(text: str, font, max_w: int) -> list[str]:
+    lines, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if font.getlength(trial) <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    return lines + ([cur] if cur else [])
+
+
+def _save(img: Image.Image, out: Path) -> Path:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(out, "JPEG", quality=93)
+    return out
+
+
+def compose_funny(photo_path, words, cfg, out, size=(1080, 1350)) -> Path:
+    """Her funny-post look: a playful illustration, the joke in white on a black rounded box."""
+    w, h = size
+    base = (photo(photo_path, size) if photo_path else Image.new("RGB", size, (240, 226, 210))).convert("RGBA")
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    text = words.get("h1", "")
+    px = 58
+    while True:
+        font = _var_font("fun-bold.ttf", px)
+        lines = _wrap(text, font, 820)
+        if len(lines) <= 5 or px <= 38:
+            break
+        px -= 4
+    lh = px * 1.18
+    box_h = lh * len(lines) + 60
+    box_w = max(font.getlength(l) for l in lines) + 90
+    x0, y0 = (w - box_w) / 2, 70
+    d.rounded_rectangle([x0, y0, x0 + box_w, y0 + box_h], radius=44, fill=(14, 12, 12, 238))
+    for i, line in enumerate(lines):
+        d.text((w / 2, y0 + 30 + lh * (i + 0.5)), line, font=font, fill=(255, 255, 255), anchor="mm")
+    small = _font("caps", 22)
+    tag = f"{cfg['business']['name']}  ·  book online  ·  link in bio".upper()
+    sp = 22 * 0.22
+    tw = sum(small.getlength(c) for c in tag) + sp * (len(tag) - 1)
+    d.rounded_rectangle([(w - tw) / 2 - 30, h - 96, (w + tw) / 2 + 30, h - 46], radius=25, fill=(14, 12, 12, 225))
+    _caps(d, tag, w / 2, h - 62, 22, (255, 255, 255), .22)
+    return _save(Image.alpha_composite(base, layer), out)
+
+
+def compose_greeting(photo_path, words, cfg, out, size=(1080, 1350)) -> Path:
+    """Holiday greeting: a big handwritten-style greeting over a seasonal photo."""
+    from PIL import ImageFilter
+    w, h = size
+    base = photo(photo_path, size).convert("RGBA")
+    base = Image.alpha_composite(base, veil(size))
+    glow = Image.new("L", size, 0)
+    ImageDraw.Draw(glow).ellipse([w * .02, h * .06, w * .98, h * .52], fill=200)
+    wash = Image.new("RGBA", size, CREAM + (0,))
+    wash.putalpha(glow.filter(ImageFilter.GaussianBlur(70)))
+    base = Image.alpha_composite(base, wash)
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    greet = words.get("h1", "")
+    px = 150
+    font = _var_font("script.ttf", px)
+    lines = [greet]
+    if font.getlength(greet) > 900:
+        parts = greet.split()
+        best = min(range(1, len(parts)), key=lambda k: abs(len(" ".join(parts[:k])) - len(" ".join(parts[k:]))))
+        lines = [" ".join(parts[:best]), " ".join(parts[best:])]
+    while px > 70 and max(font.getlength(l) for l in lines) > 900:
+        px -= 6
+        font = _var_font("script.ttf", px)
+    _caps(d, cfg["business"]["name"].upper(), w / 2, 126, 30, INK, .32)
+    y = 200 + px * .85
+    for line in lines:
+        d.text((w / 2, y), line, font=font, fill=INK, anchor="ms")
+        y += px * 1.02
+    if words.get("h2"):
+        _caps(d, words["h2"], w / 2, y + 10, 26, INK, .3)
+    base = Image.alpha_composite(base, layer)
+    base = Image.alpha_composite(base, text_layer(size, cta_items(cfg, w, h, tall=False)))
+    return _save(base, out)
+
+
+def _compose_image(photo_path: Path, words: dict, cfg: dict, out: Path, size=(1080, 1350)) -> Path:
     w, h = size
     base = photo(photo_path, size).convert("RGBA")
     base = Image.alpha_composite(base, veil(size))
@@ -171,6 +296,12 @@ VIDEO_EXT = {".mp4", ".mov", ".m4v"}
 
 def build_reel(photo_path: Path | None, words: dict, cfg: dict, workdir: Path, out: Path,
                music: Path | None = None, voice: Path | None = None, seed: int = 0) -> Path:
+    with palette(words.get("palette")):
+        return _build_reel(photo_path, words, cfg, workdir, out, music, voice, seed)
+
+
+def _build_reel(photo_path: Path | None, words: dict, cfg: dict, workdir: Path, out: Path,
+                music: Path | None = None, voice: Path | None = None, seed: int = 0) -> Path:
     """photo_path may also be one of her own video clips: it then plays as the background."""
     W, H = 1080, 1920
     workdir.mkdir(parents=True, exist_ok=True)

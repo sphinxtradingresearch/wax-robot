@@ -19,16 +19,17 @@ SPECIALS_FILE = ROOT / "specials.yaml"
 SPECIAL_PHOTOS = ROOT / "photos" / "specials"
 
 
-def custom_idea(key: str, brief: str, headline=None, scene=None, photo=None, kicker=None) -> dict:
+def custom_idea(key: str, brief: str, headline=None, scene=None, photo=None, kicker=None,
+                layout=None, palette=None, caption=None) -> dict:
     """An idea in the same shape as the built-in ones, so the rest of the robot treats it the same."""
     if isinstance(headline, str):
         parts = [p.strip() for p in headline.split("/")]
         headline = (parts + [""])[:2]
     return {
         "id": key, "pillar": "offer", "custom": True, "brief": brief.strip(),
-        "hook": brief.strip(), "slides": [brief.strip()], "caption": brief.strip(),
+        "hook": brief.strip(), "slides": [brief.strip()], "caption": (caption or brief).strip(),
         "headline": headline, "scene": scene, "photo_path": photo, "kicker": kicker,
-        "photo": None,
+        "photo": None, "layout": layout or "luxe", "palette": palette,
     }
 
 
@@ -49,6 +50,23 @@ def load_calendar() -> list[dict]:
     return out
 
 
+def holiday_specials(cfg, start, end) -> list[dict]:
+    from .holidays import upcoming
+    hc = cfg.get("holidays", {}) or {}
+    if hc.get("enabled", True) is False:
+        return []
+    out = []
+    for h in upcoming(start, end, hc.get("skip", [])):
+        brief = (f"A short, warm {h['greeting']} greeting from the studio to clients and followers. "
+                 f"No offers, no prices.")
+        out.append({"key": h["key"], "date": h["date"], "time": "", "format": "image",
+                    "idea": custom_idea(h["key"], brief, [h["greeting"], h["sub"]], h["scene"],
+                                        layout="greeting", palette=h["palette"],
+                                        caption=f"{h['greeting']} from all of us at {cfg['business']['name']}! "
+                                                f"{h['sub']}.")})
+    return out
+
+
 def when(spec: dict, cfg: dict, slot_times_that_day: list[str]) -> datetime:
     tz = ZoneInfo(cfg["timezone"])
     hhmm = spec.get("time") or (slot_times_that_day[0] if slot_times_that_day else "10:00")
@@ -61,7 +79,7 @@ def due(state: dict, cfg: dict, now: datetime) -> list[dict]:
     """Dated specials (calendar + emailed) whose day is within the planning window and not made yet."""
     done = set(state.setdefault("specials_done", []))
     horizon = (now + timedelta(days=cfg["schedule"]["days_ahead"])).date()
-    items = load_calendar() + state.setdefault("dated_ideas", [])
+    items = load_calendar() + state.setdefault("dated_ideas", []) + holiday_specials(cfg, now.date(), horizon)
     return [s for s in items if s["key"] not in done and now.date() <= date.fromisoformat(s["date"]) <= horizon]
 
 
