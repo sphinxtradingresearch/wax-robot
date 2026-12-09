@@ -512,7 +512,10 @@ def stage_due(cfg, state, now):
         try:
             folder = SITE / post["id"]
             folder.mkdir(parents=True, exist_ok=True)
-            if post["format"] == "image":
+            if post.get("ready_file"):                     # a finished picture: post it exactly as is
+                shutil.copy(ROOT / post["ready_file"], folder / "01.jpg")
+                files = ["01.jpg"]
+            elif post["format"] == "image":
                 p = post["media"].get("photo")
                 luxe.compose_image(ROOT / p if p else None, post["words"], cfg, folder / "01.jpg")
                 files = ["01.jpg"]
