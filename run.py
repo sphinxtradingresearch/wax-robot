@@ -282,6 +282,60 @@ def preview_styles():
     c._send("[WW] Style preview - 6 samples", "\n".join(lines) + "\n- Your Wax Whisperer robot", files)
 
 
+VOICE_LINES = [
+    "Hi, I'm the Wax Whisperer. Nervous about your first wax? Don't be.",
+    "I'll walk you through every step, and most people are surprised how quick it is.",
+    "Smooth for weeks, not days. Come try us out. What have you got to lose? Hair?",
+    "Book online anytime. The link is in my bio.",
+]
+
+
+def voice_sample():
+    """Makes a short clip in her cloned voice and emails it to the robot's own Gmail (you), with
+    her original recording for comparison. Nothing is posted and nothing is sent to her."""
+    import subprocess
+    import traceback
+    from waxbot import channel, voice
+    cfg = load_config()
+    c = channel.get(cfg)
+    if getattr(c, "user", None):
+        c.to = c.user
+    out_dir = ROOT / "preview"
+    out_dir.mkdir(exist_ok=True)
+    ref = voice.reference()
+    if not ref:
+        c.send_text("Voice sample: no voice/reference.m4a found on GitHub.", subject="[WW] Voice sample: problem")
+        sys.exit(1)
+    try:
+        parts = []
+        for i, line in enumerate(VOICE_LINES):
+            p = voice.cloned_voice(line, out_dir / f"part{i}.wav")
+            if not p:
+                raise RuntimeError("Chatterbox is not installed (the install step failed)")
+            parts.append(p)
+            print("made", p)
+        lst = out_dir / "parts.txt"
+        lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
+        joined = out_dir / "joined.wav"
+        subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), str(joined)],
+                       check=True, capture_output=True)
+        clone = out_dir / "Her AI voice - sample.mp3"
+        subprocess.run(["ffmpeg", "-y", "-i", str(joined), "-af", "loudnorm=I=-16", "-b:a", "128k", str(clone)],
+                       check=True, capture_output=True)
+        orig = out_dir / "Her real recording.mp3"
+        subprocess.run(["ffmpeg", "-y", "-i", str(ref), "-b:a", "128k", str(orig)], check=True, capture_output=True)
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        c.send_text(f"Voice sample failed: {e}", subject="[WW] Voice sample: problem")
+        sys.exit(1)
+    c._send("[WW] Voice sample - her AI voice",
+            "Two files attached:\n  1. Her AI voice - sample.mp3  (made by the robot, never said by her)\n"
+            "  2. Her real recording.mp3  (for comparison)\n\nWhat the AI voice says:\n  "
+            + "\n  ".join(VOICE_LINES) + "\n\nNothing was posted. - Your Wax Whisperer robot",
+            [clone, orig])
+    print("RESULT: emailed")
+
+
 def needs_voice():
     """Prints 'true' when this run will make a new Reel that should get her cloned voice,
     so the workflow only installs the (large) voice cloner when it is actually needed."""
@@ -304,4 +358,4 @@ def needs_voice():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
     {"tick": robot.tick, "publish-staged": robot.publish_staged, "sample": sample, "chatid": chatid,
-     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "preview-styles": preview_styles, "needs-voice": needs_voice}[cmd]()
+     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "preview-styles": preview_styles, "voice-sample": voice_sample, "needs-voice": needs_voice}[cmd]()
