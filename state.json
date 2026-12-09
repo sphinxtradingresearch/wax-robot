@@ -1,0 +1,365 @@
+{
+  "approved_count": 0,
+  "decisions": [],
+  "mode": "auto",
+  "mode_question_open": false,
+  "next_checkin": null,
+  "paused": false,
+  "telegram_offset": 0,
+  "posts": [
+    {
+      "id": "20261210-0900-idea-20261209153136-411",
+      "slot_index": 2,
+      "slot_time": "2026-12-10T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "idea-20261209153136",
+      "pillar": "offer",
+      "words": {
+        "kicker": "Holiday offering",
+        "h1": "Enjoy 10%",
+        "h2": "_off waxing until Dec 24th._",
+        "pairs": [
+          [
+            "Holiday offering",
+            "Enjoy 10%"
+          ],
+          [
+            "Off waxing",
+            "Until Dec 24th"
+          ]
+        ],
+        "hook": "Enjoy 10% off waxing until Dec 24th.",
+        "slides": [
+          "10% off waxing until Dec 24th"
+        ],
+        "caption": "Enjoy 10% off waxing until Dec 24th. Prepare for the season with a comfortable, professional experience at the studio. \n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #walnutgrove #bodywax #surreybc",
+        "voiceover": "Prepare for the season with a comfortable, professional experience at the studio. Enjoy 10% off waxing until December 24th.",
+        "ai_text": true,
+        "palette": "noir",
+        "layout": "luxe"
+      },
+      "seed": 519411,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-9631499d5057.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "noir",
+          "scene": "brows"
+        },
+        "palette": "noir",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-9631499d5057.png"
+        ]
+      },
+      "created": "2026-12-09T15:31:54.296367-07:00",
+      "custom_idea": {
+        "id": "idea-20261209153136",
+        "pillar": "offer",
+        "custom": true,
+        "brief": "10% off waxing until Dec 24th",
+        "hook": "10% off waxing until Dec 24th",
+        "slides": [
+          "10% off waxing until Dec 24th"
+        ],
+        "caption": "10% off waxing until Dec 24th",
+        "headline": null,
+        "scene": null,
+        "photo_path": null,
+        "kicker": null,
+        "photo": null,
+        "layout": "luxe",
+        "palette": null,
+        "clip_path": null,
+        "ai_video": false
+      },
+      "files": [
+        "queue/20261210-0900-idea-20261209153136-411/01.jpg"
+      ]
+    },
+    {
+      "id": "20261213-1930-first-wax-5-steps",
+      "slot_index": 3,
+      "slot_time": "2026-12-13T19:30:00-07:00",
+      "slot_hhmm": "19:30",
+      "format": "image",
+      "idea_id": "first-wax-5-steps",
+      "pillar": "calm",
+      "words": {
+        "kicker": "first timer guide",
+        "h1": "Your first wax,",
+        "h2": "made easy.",
+        "pairs": [
+          [
+            "First time",
+            "Nerves are normal"
+          ],
+          [
+            "Expert care",
+            "Every step"
+          ]
+        ],
+        "hook": "Your first wax, made easy.",
+        "slides": [
+          "Let hair grow to about a grain of rice (1/4 inch).",
+          "Skip retinol and exfoliating acids for 5 days on the area.",
+          "Gently exfoliate the day before, not the day of.",
+          "Wear loose, comfy clothes.",
+          "Breathe out on each pull - I'll talk you through it."
+        ],
+        "caption": "Nervous about your first wax? That's completely normal - and you're in experienced hands. Here's how to arrive ready for a comfortable, professional experience. Come try us out, what have you got to lose? Hair?™\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #ingrownhair #mensgrooming #aldergrove",
+        "voiceover": "First time getting waxed? It is completely normal to feel a bit nervous. Just follow these five simple steps to arrive fully prepared, and I will guide you through a smooth, comfortable experience from start to finish.",
+        "ai_text": true,
+        "palette": "champagne",
+        "layout": "luxe"
+      },
+      "seed": 379238,
+      "status": "scheduled",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-554b01b2151c.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "champagne",
+          "scene": "stones"
+        },
+        "palette": "champagne",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-554b01b2151c.png"
+        ]
+      },
+      "created": "2026-12-09T15:32:03.977689-07:00",
+      "files": [
+        "queue/20261213-1930-first-wax-5-steps/01.jpg"
+      ],
+      "unsent": true
+    },
+    {
+      "id": "20261214-1830-fun-hair-today",
+      "slot_index": 0,
+      "slot_time": "2026-12-14T18:30:00-07:00",
+      "slot_hhmm": "18:30",
+      "format": "image",
+      "idea_id": "fun-hair-today",
+      "pillar": "fun",
+      "words": {
+        "kicker": "",
+        "h1": "Hair today. Gone tomorrow.",
+        "h2": "",
+        "pairs": [],
+        "hook": "Hair today. Gone tomorrow.",
+        "slides": [
+          "Hair today. Gone tomorrow."
+        ],
+        "voiceover": "Hair today. Gone tomorrow.",
+        "ai_text": false,
+        "caption": "Hair today. Gone tomorrow. 😄\n\nSend this to the friend who still shaves.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bridalprep #surreybc #browwax",
+        "palette": "cream",
+        "layout": "funny"
+      },
+      "seed": 591450,
+      "status": "scheduled",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-2835ab142020.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "cartoon"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-2835ab142020.png"
+        ]
+      },
+      "created": "2026-12-09T15:32:09.525227-07:00",
+      "files": [
+        "queue/20261214-1830-fun-hair-today/01.jpg"
+      ],
+      "unsent": true
+    },
+    {
+      "id": "20261216-1200-room-tour",
+      "slot_index": 1,
+      "slot_time": "2026-12-16T12:00:00-07:00",
+      "slot_hhmm": "12:00",
+      "format": "image",
+      "idea_id": "room-tour",
+      "pillar": "results",
+      "words": {
+        "kicker": "The studio space",
+        "h1": "Spotless and private,",
+        "h2": "_always._",
+        "pairs": [
+          [
+            "Spotless and private,",
+            "_always._"
+          ],
+          [
+            "Fresh linens",
+            "_every client._"
+          ]
+        ],
+        "hook": "Spotless and private, always.",
+        "slides": [
+          "Clean, private, and warm",
+          "Fresh linens for every client",
+          "Single-use applicators—never double dipped"
+        ],
+        "caption": "Hygiene is never optional in a professional waxing studio. Every detail is prepared to ensure a comfortable, professional experience from the moment you arrive in Langley, BC.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #mensgrooming #skincaretips #walnutgrove",
+        "voiceover": "Welcome to my Langley studio. Everything here is prepared fresh for you, from the crisp linens to single-use applicators. It is all about delivering a comfortable, professional experience every single time.",
+        "ai_text": true,
+        "palette": "blush",
+        "layout": "luxe"
+      },
+      "seed": 544022,
+      "status": "scheduled",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-4b6027188133.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "blush",
+          "scene": "room"
+        },
+        "palette": "blush",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-4b6027188133.png"
+        ]
+      },
+      "created": "2026-12-09T15:32:16.541365-07:00",
+      "files": [
+        "queue/20261216-1200-room-tour/01.jpg"
+      ],
+      "unsent": true
+    },
+    {
+      "id": "20261217-0900-first-48-hours",
+      "slot_index": 2,
+      "slot_time": "2026-12-17T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "first-48-hours",
+      "pillar": "aftercare",
+      "words": {
+        "kicker": "post-care ritual",
+        "h1": "Protect your skin",
+        "h2": "after every visit.",
+        "pairs": [
+          [
+            "Smooth results,",
+            "lasting comfort."
+          ],
+          [
+            "Expert care,",
+            "every time."
+          ]
+        ],
+        "hook": "Protect your skin after every visit.",
+        "slides": [
+          "Skip hot tubs, saunas and steam for twenty-four to forty-eight hours.",
+          "Hold off on heavy workouts until your skin has fully settled.",
+          "No tanning beds or direct sun exposure on the freshly waxed area.",
+          "Wear loose clothing and keep clean hands off the delicate skin.",
+          "Apply a gentle, fragrance-free moisturizer to nourish the area properly."
+        ],
+        "caption": "Save this guide for after your appointment to ensure a comfortable, professional experience. Proper care protects your skin and maintains your results in Langley.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bridalprep #surreybc #walnutgrove",
+        "voiceover": "I always want you to love your results long after you leave my studio. Following a few simple steps in the first day or two keeps your skin feeling soft, comfortable, and beautifully refreshed.",
+        "ai_text": true,
+        "palette": "cream",
+        "layout": "luxe"
+      },
+      "seed": 113638,
+      "status": "scheduled",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-bc724835704f.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "lotion"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-bc724835704f.png"
+        ]
+      },
+      "created": "2026-12-09T15:32:23.769718-07:00",
+      "files": [
+        "queue/20261217-0900-first-48-hours/01.jpg"
+      ],
+      "unsent": true
+    }
+  ],
+  "used_ideas": [
+    "first-wax-5-steps",
+    "fun-hair-today",
+    "room-tour",
+    "first-48-hours"
+  ],
+  "slot_overrides": {},
+  "last_learn": "2026-12-09T15:31:36.129710-07:00",
+  "notes": [],
+  "email_seen": [
+    "<CAEDGXJz7buWbkmJTOOgs-pVMEZ1NqA4YPmaipHaLgK6HUYZcBg@mail.gmail.com>",
+    "<CAJnB3b+Pxr9pdd1Vf2+G_HiMPM28mnu0_PUiSgyDG7QJ_yzF8w@mail.gmail.com>",
+    "<CAJnB3bK7bJKZMubpvHQ+QGTAkcBf7Dd04wqJSPnBzEdpk1LbWA@mail.gmail.com>",
+    "<CAJnB3bJ8c61juUmSPF_fryzjFCHzi9RP=cd1nS2Bj+Kd1FzPCw@mail.gmail.com>",
+    "<CAJnB3bK=g6KwvTNWeH4uCPmF-fijpkRffTFAi3GBoYfO1bGdeg@mail.gmail.com>",
+    "<CAJnB3bK6yNvXGiTKnAr+A0MvaiEQ=S=7LQf6HBdfw2ub-H1iEQ@mail.gmail.com>",
+    "<CAJnB3bL_zdMFtba=ijGtzaerH0587=wiWQG5O11tc26khSLhpQ@mail.gmail.com>",
+    "<CAEDGXJypzN02dfahU6v8bCWXcVD3F20A2TogsfX=+Apx4F47sQ@mail.gmail.com>",
+    "<CAEDGXJwRho1TnpEiaSnuW26wVdHG0y1PyzL_nt_n_ik6LYDm0g@mail.gmail.com>",
+    "<CAEDGXJxn6O2jo8zS0F3sCnHSbL+ZUFsBY2pcb60uwLKzhZu9bA@mail.gmail.com>",
+    "<sphinxtradingresearch/wax-robot/check-suites/CS_kwDOWMC16c8AAAAeUxExNw/1796769281@github.com>",
+    "<sphinxtradingresearch/wax-robot/check-suites/CS_kwDOWMC16c8AAAAeUx88_Q/1796769397@github.com>",
+    "<CAJnB3bJzJs5u_qzwYPSkTS8HBSqUoX=XV4qFLGw6zz8s-ipZAA@mail.gmail.com>",
+    "<sphinxtradingresearch/wax-robot/check-suites/CS_kwDOWMC16c8AAAAeU2bS7A/1796769998@github.com>",
+    "<sphinxtradingresearch/wax-robot/check-suites/CS_kwDOWMC16c8AAAAeVBtvpA/1796773368@github.com>",
+    "<6b10b4ad.fc38b236.2ad568.c163@mx.google.com>",
+    "<6b10b53a.1bdc9ea5.c19f9.b3eb@mx.google.com>"
+  ],
+  "style_hist": [
+    {
+      "palette": "noir",
+      "scene": "brows"
+    },
+    {
+      "palette": "champagne",
+      "scene": "stones"
+    },
+    {
+      "palette": "blush",
+      "scene": "room"
+    },
+    {
+      "palette": "cream",
+      "scene": "lotion"
+    }
+  ],
+  "specials_done": [],
+  "dated_ideas": [],
+  "idea_queue": []
+}
