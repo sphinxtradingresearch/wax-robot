@@ -283,11 +283,12 @@ def preview_styles():
 
 
 VOICE_LINES = [
-    "Hi, I'm the Wax Whisperer. Nervous about your first wax? Don't be.",
-    "I'll walk you through every step, and most people are surprised how quick it is.",
+    "Hi, I'm the Wax Whisperer! Nervous about your first wax? Don't be.",
+    "I'll walk you through every step, and most people are surprised how quick it is!",
     "Smooth for weeks, not days. Come try us out. What have you got to lose? Hair?",
-    "Book online anytime. The link is in my bio.",
+    "Book online anytime. The link is in my bio!",
 ]
+VOICE_TRIES = [("A - natural", 0.5, 0.5), ("B - lively", 0.75, 0.3), ("C - very lively", 1.0, 0.25)]
 
 
 def voice_sample():
@@ -307,32 +308,38 @@ def voice_sample():
         c.send_text("Voice sample: no voice/reference.m4a found on GitHub.", subject="[WW] Voice sample: problem")
         sys.exit(1)
     try:
-        parts = []
-        for i, line in enumerate(VOICE_LINES):
-            p = voice.cloned_voice(line, out_dir / f"part{i}.wav")
-            if not p:
-                raise RuntimeError("Chatterbox is not installed (the install step failed)")
-            parts.append(p)
-            print("made", p)
-        lst = out_dir / "parts.txt"
-        lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
-        joined = out_dir / "joined.wav"
-        subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), str(joined)],
-                       check=True, capture_output=True)
-        clone = out_dir / "Her AI voice - sample.mp3"
-        subprocess.run(["ffmpeg", "-y", "-i", str(joined), "-af", "loudnorm=I=-16", "-b:a", "128k", str(clone)],
-                       check=True, capture_output=True)
+        files = []
+        for label, expr, pace in VOICE_TRIES:
+            parts = []
+            for i, line in enumerate(VOICE_LINES):
+                p = voice.cloned_voice(line, out_dir / f"{label[0]}{i}.wav", expression=expr, pace=pace)
+                if not p:
+                    raise RuntimeError("Chatterbox is not installed (the install step failed)")
+                parts.append(p)
+                print("made", p)
+            lst = out_dir / f"{label[0]}.txt"
+            lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
+            joined = out_dir / f"{label[0]}-joined.wav"
+            subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), str(joined)],
+                           check=True, capture_output=True)
+            mp3 = out_dir / f"Voice {label}.mp3"
+            subprocess.run(["ffmpeg", "-y", "-i", str(joined), "-af", "loudnorm=I=-16", "-b:a", "128k", str(mp3)],
+                           check=True, capture_output=True)
+            files.append(mp3)
         orig = out_dir / "Her real recording.mp3"
         subprocess.run(["ffmpeg", "-y", "-i", str(ref), "-b:a", "128k", str(orig)], check=True, capture_output=True)
+        files.append(orig)
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         c.send_text(f"Voice sample failed: {e}", subject="[WW] Voice sample: problem")
         sys.exit(1)
-    c._send("[WW] Voice sample - her AI voice",
-            "Two files attached:\n  1. Her AI voice - sample.mp3  (made by the robot, never said by her)\n"
-            "  2. Her real recording.mp3  (for comparison)\n\nWhat the AI voice says:\n  "
-            + "\n  ".join(VOICE_LINES) + "\n\nNothing was posted. - Your Wax Whisperer robot",
-            [clone, orig])
+    c._send("[WW] Voice sample - 3 versions of her AI voice",
+            "Attached:\n  Voice A - natural.mp3      (expression 0.5)\n"
+            "  Voice B - lively.mp3       (expression 0.75)  <- what the robot now uses\n"
+            "  Voice C - very lively.mp3  (expression 1.0)\n  Her real recording.mp3\n\n"
+            "Pick the one you like and tell Claude, or change reels: voice_expression in config.yaml.\n\n"
+            "What it says:\n  " + "\n  ".join(VOICE_LINES) + "\n\nNothing was posted. - Your Wax Whisperer robot",
+            files)
     print("RESULT: emailed")
 
 
