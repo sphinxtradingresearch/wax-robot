@@ -101,7 +101,8 @@ class EmailChannel:
         for f in files:
             f = Path(f)
             data = f.read_bytes()
-            kind = ("video", "mp4") if f.suffix.lower() == ".mp4" else ("image", "jpeg")
+            kind = {".mp4": ("video", "mp4"), ".mp3": ("audio", "mpeg"), ".wav": ("audio", "wav"),
+                    ".png": ("image", "png")}.get(f.suffix.lower(), ("image", "jpeg"))
             msg.add_attachment(data, maintype=kind[0], subtype=kind[1], filename=f.name)
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
             s.login(self.user, self.pw)
