@@ -494,7 +494,9 @@ def _just_thanks(text: str) -> bool:
 
 # ---------------------------------------------------------------- her REDO notes
 PHOTO_WORDS = ("photo", "picture", "pic", "image", "background", "backdrop", "scene")
-PALETTE_WORDS = {"blush": ("pink", "blush", "rose"), "sage": ("green", "sage"), "lavender": ("purple", "lavender", "lilac"),
+PALETTE_WORDS = {"noir": ("black and white", "black & white", "b&w", "noir", "monochrome", "black"),
+                 "hotpink": ("hot pink", "fuchsia", "magenta", "bright pink"),
+                 "blush": ("pink", "blush", "rose"), "sage": ("green", "sage"), "lavender": ("purple", "lavender", "lilac"),
                  "champagne": ("gold", "champagne"), "terracotta": ("orange", "terracotta", "rust"),
                  "mocha": ("dark", "darker", "brown", "mocha", "moody"), "cream": ("cream", "beige", "light", "lighter", "white")}
 TEXT_FIELDS = ("kicker", "h1", "h2", "hook", "caption", "voiceover")

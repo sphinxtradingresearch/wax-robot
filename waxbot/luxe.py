@@ -32,19 +32,20 @@ class palette:
 
     def __enter__(self):
         from .styles import PALETTES
-        global INK, GOLD, MUTED, CREAM, FRAME
-        self.saved = (INK, GOLD, MUTED, CREAM, FRAME)
+        global INK, GOLD, MUTED, CREAM, FRAME, MONO
+        self.saved = (INK, GOLD, MUTED, CREAM, FRAME, MONO)
         p = PALETTES.get(self.name, PALETTES["cream"])
         INK, GOLD, MUTED, CREAM = p["ink"], p["gold"], p["muted"], p["wash"]
-        FRAME = p["ink"]
+        FRAME, MONO = p["ink"], p.get("mono", False)
         return self
 
     def __exit__(self, *exc):
-        global INK, GOLD, MUTED, CREAM, FRAME
-        INK, GOLD, MUTED, CREAM, FRAME = self.saved
+        global INK, GOLD, MUTED, CREAM, FRAME, MONO
+        INK, GOLD, MUTED, CREAM, FRAME, MONO = self.saved
 
 
 FRAME = INK
+MONO = False
 
 
 def _font(kind: str, px: int) -> ImageFont.FreeTypeFont:
@@ -61,6 +62,8 @@ def photo(path: Path | None, size, focus=(0.6, 0.5)) -> Image.Image:
         from PIL import ImageFilter
         return Image.composite(Image.new("RGB", size, (250, 244, 238)), img, glow.filter(ImageFilter.GaussianBlur(160)))
     img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    if MONO:                                           # "noir" palette: always true black and white
+        img = ImageOps.autocontrast(ImageOps.grayscale(img), cutoff=1).convert("RGB")
     return ImageOps.fit(img, size, method=Image.LANCZOS, centering=focus)
 
 

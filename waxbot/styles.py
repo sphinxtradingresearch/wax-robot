@@ -23,6 +23,13 @@ PALETTES = {
                      wash=(238, 234, 244), ink=(52, 42, 70), muted=(124, 108, 152), gold=(160, 136, 172), dark=False),
     "terracotta": dict(mood="warm terracotta, sand and clay tones with dried pampas grass",
                        wash=(244, 230, 218), ink=(84, 44, 30), muted=(176, 110, 78), gold=(190, 120, 80), dark=False),
+    "noir": dict(mood="dramatic black and white photograph, monochrome, glossy wet black spa stones, water droplets, "
+                      "candlelight and a single leaf, high contrast, elegant", wash=(18, 18, 18), ink=(250, 250, 250),
+                 muted=(205, 205, 205), gold=(235, 235, 235), dark=True, mono=True, weight=0.6),
+    "hotpink": dict(mood="bold hot pink and fuchsia accents: magenta flowers, a hot pink towel and glossy pink wax, "
+                         "on a clean white background, fun and confident",
+                    wash=(253, 232, 242), ink=(84, 14, 52), muted=(214, 36, 120), gold=(230, 52, 140), dark=False,
+                    weight=0.5),
     "mocha": dict(mood="deep mocha and espresso browns lit by warm candlelight, moody and luxurious",
                   wash=(44, 32, 26), ink=(248, 238, 226), muted=(214, 184, 146), gold=(204, 162, 110), dark=True),
 }
@@ -90,8 +97,9 @@ def pick(state: dict, idea: dict, rnd: random.Random) -> dict:
         return {"palette": idea.get("palette", "cream"), "scene": "holiday"}
     recent_pal = [h["palette"] for h in hist[-3:]]
     recent_scene = [h["scene"] for h in hist[-8:]]
-    pal = rnd.choice([p for p in PALETTES if p not in recent_pal] or list(PALETTES))
-    if hist and hist[-1]["palette"] != "mocha" and rnd.random() < 0.12:
+    options = [p for p in PALETTES if p not in recent_pal] or list(PALETTES)
+    pal = rnd.choices(options, weights=[PALETTES[p].get("weight", 1.0) for p in options])[0]
+    if hist and hist[-1]["palette"] not in ("mocha", "noir") and rnd.random() < 0.08:
         pal = "mocha"                                    # a moody dark one now and then
     iid = idea.get("id", "")
     if iid in FORCED:
