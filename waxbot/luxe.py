@@ -114,11 +114,12 @@ def cta_items(cfg, w, h, tall):
     b = cfg["business"]
     site = b["website"].replace("https://", "").replace("http://", "").rstrip("/")
     if tall:
-        return [dict(kind="caps", text="Book your appointment", y=1430, px=22),
-                dict(kind="italic", text=site, y=1500, px=58),
-                dict(kind="caps", text="Link in bio  ·  book online anytime", y=1560, px=16, color=MUTED, track=.5)]
-    return [dict(kind="caps", text="Book your appointment  —  link in bio", y=h - 118, px=18),
-            dict(kind="caps", text=site, y=h - 80, px=15, color=MUTED, track=.5)]
+        return [dict(kind="caps", text="Book your appointment", y=1420, px=40, track=.28),
+                dict(kind="italic", text=site, y=1505, px=68),
+                dict(kind="caps", text="Link in bio", y=1575, px=32, color=MUTED, track=.4)]
+    return [dict(kind="caps", text="Book online  ·  link in bio", y=h - 140, px=34, track=.28),
+            dict(kind="caps", text=site, y=h - 96, px=24, color=MUTED, track=.35),
+            dict(kind="caps", text=f"{b['city']}  ·  British Columbia", y=h - 60, px=20, color=MUTED, track=.4)]
 
 
 # ------------------------------------------------------------------ still image post
@@ -126,8 +127,8 @@ def compose_image(photo_path: Path, words: dict, cfg: dict, out: Path, size=(108
     w, h = size
     base = photo(photo_path, size).convert("RGBA")
     base = Image.alpha_composite(base, veil(size))
-    items = [dict(kind="caps", text=words.get("kicker") or cfg["business"]["name"], y=112, px=18, color=MUTED, track=.5)]
-    items += headline_items(words["h1"], words.get("h2", ""), 140, w, 112)
+    items = [dict(kind="caps", text=words.get("kicker") or cfg["business"]["name"], y=126, px=32, track=.32)]
+    items += headline_items(words["h1"], words.get("h2", ""), 175, w, 120)
     items += cta_items(cfg, w, h, tall=False)
     img = Image.alpha_composite(base, text_layer(size, items)).convert("RGB")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -182,7 +183,7 @@ def build_reel(photo_path: Path | None, words: dict, cfg: dict, workdir: Path, o
     step = 3.4
     layers = []   # (png, fade_in_start, fade_out_start)
     kicker = text_layer((W, H), [dict(kind="caps", text=words.get("kicker") or cfg["business"]["name"],
-                                      y=250, px=22, color=MUTED, track=.5)])
+                                      y=250, px=38, track=.3)])
     kicker.save(workdir / "k.png")
     layers.append((workdir / "k.png", 0.3, step))
     for i, (a, b) in enumerate(pairs):
