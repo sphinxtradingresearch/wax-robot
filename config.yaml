@@ -31,7 +31,7 @@ brand:
   font_body: "fonts/body.ttf"
 
 instagram:
-  login: "instagram"          # "instagram" (no Facebook needed) or "facebook" (Facebook Page token)
+  login: "auto"               # auto: works out the kind from the token (IG... = Instagram Login, EAA... = Meta business token)
 
 timezone: "America/Vancouver"      # Pacific time, adjusts for daylight saving
 
