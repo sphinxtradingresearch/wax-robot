@@ -48,21 +48,44 @@ def chatid():
 
 
 def check():
+    """Checks every secret and that the robot can reach her Instagram and is allowed to post.
+    The result is emailed to the robot's own Gmail (you), not to her. Nothing is posted."""
     import requests
-    from waxbot import instagram
-    ok = True
-    for name in ("IG_ACCESS_TOKEN", "TOKEN_KEY", "GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "GEMINI_API_KEY"):
-        print(f"{name:20s}", "set" if secret(name, required=False) else "MISSING")
+    from waxbot import instagram, channel
+    lines, ok = [], True
+    for name in ("IG_ACCESS_TOKEN", "IG_USER_ID", "TOKEN_KEY", "GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "GEMINI_API_KEY"):
+        lines.append(f"{name:20s} {'set' if secret(name, required=False) else 'missing'}")
+    lines.append(f"Token type: {'Meta business token (EAA)' if instagram._login() == 'facebook' else 'Instagram Login token'}")
     try:
-        r = requests.get(f"{instagram.api()}/me", params={"fields": "user_id,username",
-                         "access_token": instagram.token()}, timeout=30).json()
-        print("Instagram:", r)
-        ok = "username" in r
+        ig_id, tok = instagram._creds()
+        info = requests.get(f"{instagram.api()}/{ig_id}", params={
+            "fields": "username,followers_count,media_count", "access_token": tok}, timeout=30).json()
+        if "username" in info:
+            lines.append(f"Instagram account: @{info['username']} - {info.get('followers_count')} followers, "
+                         f"{info.get('media_count')} posts")
+        else:
+            ok = False
+            lines.append(f"Instagram account: PROBLEM - {str(info.get('error', info))[:300]}")
+        lim = requests.get(f"{instagram.api()}/{ig_id}/content_publishing_limit", params={
+            "fields": "quota_usage,config", "access_token": tok}, timeout=30).json()
+        if "data" in lim:
+            lines.append("Permission to post: yes")
+        else:
+            ok = False
+            lines.append(f"Permission to post: PROBLEM - {str(lim.get('error', lim))[:300]}")
+        stats = instagram.account_stats(days=7)
+        lines.append("Stats permission: " + ("yes" if any(k in stats for k in ("reach", "profile_views", "website_clicks"))
+                                             else "not yet (add instagram_manage_insights later)"))
     except Exception as e:  # noqa: BLE001
-        print("Instagram check failed:", e)
         ok = False
-    from waxbot import channel
-    channel.get().send_text("Hello from the Wax Whisperer robot. Setup check worked!")
+        lines.append(f"Instagram check failed: {str(e)[:300]}")
+    report = "\n".join(lines)
+    print(report)
+    c = channel.get()
+    if getattr(c, "user", None):
+        c.to = c.user                       # send to the robot's own Gmail, not to her
+    c.send_text(("All good - the robot can post to Instagram.\n\n" if ok else "Something needs fixing:\n\n") + report,
+                subject="[WW] Setup check: " + ("OK" if ok else "needs fixing"))
     sys.exit(0 if ok else 1)
 
 
