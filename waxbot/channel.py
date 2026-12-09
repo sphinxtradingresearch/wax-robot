@@ -13,6 +13,7 @@ TELEGRAM
 """
 import email
 import imaplib
+import copy
 import re
 import smtplib
 import subprocess
@@ -56,6 +57,7 @@ class EmailChannel:
     name = "email"
 
     def __init__(self, cfg):
+        self.cfg = cfg
         self.user = secret("GMAIL_ADDRESS", required=False)
         self.pw = (secret("GMAIL_APP_PASSWORD", required=False) or "").replace(" ", "")
         extra = secret("APPROVER_EMAIL", required=False)
@@ -193,9 +195,38 @@ class EmailChannel:
                 msg.get_payload()[1].add_related(data, maintype="image", subtype="jpeg", cid=a[3], filename=a[1])
             else:
                 msg.add_attachment(data, maintype=a[2][0], subtype=a[2][1], filename=a[1])
+        self._deliver(msg, review_copy=True)
+
+    def _deliver(self, msg, review_copy=False):
+        """Sends to her; for post emails also sends a button-free COPY to config approval.review_copy_to."""
+        copies = []
+        if review_copy:
+            for addr in self.cfg.get("approval", {}).get("review_copy_to") or []:
+                c = copy.deepcopy(msg)
+                del c["To"]
+                c["To"] = addr
+                subj = re.sub(rf"\[{TAG} [^\]]+\]\s*", "", c["Subject"])
+                del c["Subject"]
+                c["Subject"] = f"COPY for review (she approves): {subj}"
+                for part in c.walk():
+                    if part.get_content_type() == "text/html":
+                        h = part.get_content()
+                        h = re.sub(r'<a href="mailto:[^"]*"[^>]*>.*?</a>', "", h, flags=re.S)
+                        h = h.replace("<div style=", '<p style="background:#fff3cd;padding:8px;font:13px Arial">'
+                                      "<b>Review copy</b> - only she can approve, say no or redo. "
+                                      "Nothing you do with this email changes the post.</p><div style=", 1)
+                        part.set_content(h, subtype="html")
+                    elif part.get_content_type() == "text/plain" and not part.get_filename():
+                        part.set_content("REVIEW COPY - only she can approve, say no or redo.\n\n" + part.get_content())
+                copies.append(c)
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=120) as s:
             s.login(self.user, self.pw)
             s.send_message(msg)
+            for c in copies:
+                try:
+                    s.send_message(c)
+                except Exception as e:  # noqa: BLE001 - a copy must never block her email
+                    print("[copy failed]", e)
 
     def _send_post_mail(self, subject, text, html, files, inline):
         if not self.enabled():
@@ -216,9 +247,7 @@ class EmailChannel:
             kind = ("video", "mp4") if Path(f).suffix.lower() == ".mp4" else ("image", "jpeg")
             if not (inline and i == 0):
                 msg.add_attachment(data, maintype=kind[0], subtype=kind[1], filename=Path(f).name)
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
-            s.login(self.user, self.pw)
-            s.send_message(msg)
+        self._deliver(msg, review_copy=True)
 
     def send_text(self, text, subject=None, buttons=None):
         import html as h
@@ -368,9 +397,11 @@ def _parse(msg):
             return {"kind": "action", "action": "a", "post_id": post_id}
         if post_id not in ("mode",) and word:
             return {"kind": "unclear", "post_id": post_id, "said": word[:80]}
-    for cmd in ("pause", "resume", "status", "auto", "manual"):
-        if cmd in subject.lower().split() or (not m and first == cmd):
-            return {"kind": "command", "cmd": cmd}
+    # a command only counts when the SUBJECT starts with it ("PAUSE", "Re: AUTO") - never a word
+    # somewhere else in a subject (e.g. another program's "AUTO TRADER" alerts in the same inbox)
+    cm = re.match(r"^\s*(?:(?:re|fwd?)\s*:\s*)*(pause|resume|status|auto|manual)\b", subject, re.I)
+    if cm and not m:
+        return {"kind": "command", "cmd": cm.group(1).lower()}
     return None
 
 

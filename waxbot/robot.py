@@ -356,8 +356,20 @@ def _record(state, post, action, now):
     state.setdefault("decisions", []).append({"post": post["id"], "action": action, "at": now.isoformat()})
 
 
+def _from_her(ev, cfg) -> bool:
+    her = {a.lower() for a in cfg["approval"].get("approver_emails", [])}
+    return (ev.get("from") or "").lower() in her
+
+
 def check_mode_gate(cfg, state, now):
     """After 50+ answered posts at 90%+ YES, ask her: fully automatic, or keep approving (check in again later)."""
+    if st.auto_mode(state, cfg) and not state.get("auto_by_her"):
+        state["mode"] = "approval"                     # automatic was never her choice: undo it
+        for p in state["posts"]:
+            if p["status"] == "scheduled":
+                p["status"] = "pending"
+        ch().alert("Automatic mode was switched on without her - switched back to approval",
+                   "Every post again waits for her OK.")
     if st.auto_mode(state, cfg) or state.get("mode_question_open"):
         return
     nxt = state.get("next_checkin")
@@ -384,7 +396,7 @@ def set_mode(cfg, state, now, answer):
     words = answer.lower().split()
     c = ch()
     if words and words[0] in ("auto", "automatic", "yes"):
-        state.update(mode="auto", mode_question_open=False, next_checkin=None)
+        state.update(mode="auto", mode_question_open=False, next_checkin=None, auto_by_her=True)
         for p in state["posts"]:
             if p["status"] == "pending" and not p.get("custom_idea"):
                 p["status"] = "scheduled"
@@ -393,8 +405,11 @@ def set_mode(cfg, state, now, answer):
                     "Email MANUAL any time to go back to approving every post.")
     elif words and words[0] in ("keep", "manual", "no"):
         days = next((int(w) for w in words if w.isdigit()), cfg["approval"].get("default_checkin_days", 30))
-        state.update(mode="approval", mode_question_open=False,
+        state.update(mode="approval", mode_question_open=False, auto_by_her=False,
                      next_checkin=(now + timedelta(days=days)).isoformat())
+        for p in state["posts"]:
+            if p["status"] == "scheduled":
+                p["status"] = "pending"
         c.send_text(f"Got it - you'll keep final approval on every post. I'll check in again in {days} days.")
 
 
@@ -474,6 +489,8 @@ def handle_updates(cfg, state):
             elif ev["cmd"] == "resume":
                 state["paused"] = False
                 c.send_text("Back on. Next posts will go out as scheduled.")
+            elif ev["cmd"] == "auto" and not _from_her(ev, cfg):
+                c.alert("Someone other than her sent AUTO - ignored", f"From: {ev.get('from', '?')}")
             elif ev["cmd"] in ("auto", "manual"):
                 set_mode(cfg, state, now, ev["cmd"])
             elif ev["cmd"] == "status":
