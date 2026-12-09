@@ -1,7 +1,13 @@
 {
   "approved_count": 0,
-  "decisions": [],
-  "mode": "auto",
+  "decisions": [
+    {
+      "post": "20261210-0900-idea-20261209153136-411",
+      "action": "s",
+      "at": "2026-12-09T16:27:37.039763-07:00"
+    }
+  ],
+  "mode": "approval",
   "mode_question_open": false,
   "next_checkin": null,
   "paused": false,
@@ -40,7 +46,7 @@
         "layout": "luxe"
       },
       "seed": 519411,
-      "status": "pending",
+      "status": "skipped",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -81,7 +87,8 @@
       },
       "files": [
         "queue/20261210-0900-idea-20261209153136-411/01.jpg"
-      ]
+      ],
+      "_counted": true
     },
     {
       "id": "20261213-1930-first-wax-5-steps",
@@ -120,7 +127,7 @@
         "layout": "luxe"
       },
       "seed": 379238,
-      "status": "scheduled",
+      "status": "pending",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -168,7 +175,7 @@
         "layout": "funny"
       },
       "seed": 591450,
-      "status": "scheduled",
+      "status": "pending",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -227,7 +234,7 @@
         "layout": "luxe"
       },
       "seed": 544022,
-      "status": "scheduled",
+      "status": "pending",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -288,7 +295,7 @@
         "layout": "luxe"
       },
       "seed": 113638,
-      "status": "scheduled",
+      "status": "pending",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -311,6 +318,82 @@
         "queue/20261217-0900-first-48-hours/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20261210-0900-idea-20261209162737-949",
+      "slot_index": 2,
+      "slot_time": "2026-12-10T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "idea-20261209162737",
+      "pillar": "offer",
+      "words": {
+        "kicker": "Festive preparation",
+        "h1": "Get smooth before",
+        "h2": "the Christmas parties.",
+        "pairs": [
+          [
+            "Get smooth before",
+            "the Christmas parties."
+          ],
+          [
+            "Book early,",
+            "spots fill fast in December."
+          ]
+        ],
+        "hook": "Get smooth before the Christmas parties.",
+        "slides": [
+          "Get smooth before the Christmas parties - book early, spots fill fast in December"
+        ],
+        "caption": "December social calendars fill quickly, and my schedule is booking up fast. Prepare for your upcoming festivities with a comfortable, professional experience here in Langley.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #smoothskin #ingrownhair #mensgrooming",
+        "voiceover": "Getting ready for the holiday season takes a bit of planning. Make sure you book your appointment early to secure your preferred time before the Christmas parties begin.",
+        "ai_text": true,
+        "palette": "lavender",
+        "layout": "luxe"
+      },
+      "seed": 982949,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-7f9a605f4724.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "lavender",
+          "scene": "honey"
+        },
+        "palette": "lavender",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-7f9a605f4724.png"
+        ]
+      },
+      "created": "2026-12-09T16:28:04.309708-07:00",
+      "custom_idea": {
+        "id": "idea-20261209162737",
+        "pillar": "offer",
+        "custom": true,
+        "brief": "Get smooth before the Christmas parties - book early, spots fill fast in December",
+        "hook": "Get smooth before the Christmas parties - book early, spots fill fast in December",
+        "slides": [
+          "Get smooth before the Christmas parties - book early, spots fill fast in December"
+        ],
+        "caption": "Get smooth before the Christmas parties - book early, spots fill fast in December",
+        "headline": null,
+        "scene": null,
+        "photo_path": null,
+        "kicker": null,
+        "photo": null,
+        "layout": "luxe",
+        "palette": null,
+        "clip_path": null,
+        "ai_video": false
+      },
+      "files": [
+        "queue/20261210-0900-idea-20261209162737-949/01.jpg"
+      ]
     }
   ],
   "used_ideas": [
@@ -339,7 +422,9 @@
     "<sphinxtradingresearch/wax-robot/check-suites/CS_kwDOWMC16c8AAAAeU2bS7A/1796769998@github.com>",
     "<sphinxtradingresearch/wax-robot/check-suites/CS_kwDOWMC16c8AAAAeVBtvpA/1796773368@github.com>",
     "<6b10b4ad.fc38b236.2ad568.c163@mx.google.com>",
-    "<6b10b53a.1bdc9ea5.c19f9.b3eb@mx.google.com>"
+    "<6b10b53a.1bdc9ea5.c19f9.b3eb@mx.google.com>",
+    "<CAEDGXJwzO3N=Nsm8in35tMgCbjLELqNrKTzRJ9Qxn6tdtiy0VA@mail.gmail.com>",
+    "<CAEDGXJwvN3ZuJhOg4aLY__moOiPxAGrE_WKQTULTnJdLTfj2SA@mail.gmail.com>"
   ],
   "style_hist": [
     {
@@ -357,6 +442,10 @@
     {
       "palette": "cream",
       "scene": "lotion"
+    },
+    {
+      "palette": "lavender",
+      "scene": "honey"
     }
   ],
   "specials_done": [],
