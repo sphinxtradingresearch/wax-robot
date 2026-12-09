@@ -1,0 +1,22 @@
+name: Preview styles
+
+on:
+  workflow_dispatch:      # emails 6 sample posts to the robot's Gmail - nothing is posted or sent to her
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Make 6 sample posts and email them to you
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          APPROVER_EMAIL: ${{ secrets.APPROVER_EMAIL }}
+        run: python run.py preview-styles
