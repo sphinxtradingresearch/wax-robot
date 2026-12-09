@@ -29,7 +29,13 @@ class IGError(RuntimeError):
 
 
 def _login() -> str:
-    return load_config().get("instagram", {}).get("login", "instagram")
+    """"instagram" for an Instagram Login token (starts IG...), "facebook" for a Meta business /
+    system-user token (starts EAA...). "auto" (default) decides from the token itself."""
+    mode = load_config().get("instagram", {}).get("login", "auto")
+    if mode in ("instagram", "facebook"):
+        return mode
+    tok = secret("IG_ACCESS_TOKEN", required=False) or ""
+    return "facebook" if tok.startswith("EAA") else "instagram"
 
 
 def api() -> str:
@@ -101,7 +107,8 @@ def _creds():
     ig_id = secret("IG_USER_ID", required=False)
     if not ig_id:
         if _login() == "facebook":
-            raise IGError("IG_USER_ID secret is missing")
+            raise IGError("IG_USER_ID secret is missing: add her Instagram account ID (a long number) as a "
+                          "GitHub secret named IG_USER_ID")
         ig_id = str(_check(requests.get(f"{api()}/me", params={"fields": "user_id,username", "access_token": tok},
                                         timeout=30)).get("user_id"))
     return ig_id, tok
