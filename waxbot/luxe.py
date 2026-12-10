@@ -82,7 +82,7 @@ def veil(size) -> Image.Image:
     w, h = size
     tall = h > w * 1.5
     stops = ([(0, .85), (.22, .45), (.36, 0), (.66, 0), (.80, .80), (1, .92)] if tall else
-             [(0, .80), (.26, .38), (.40, 0), (.72, 0), (.90, .80), (1, .90)])
+             [(0, .86), (.24, .55), (.40, 0), (.72, 0), (.88, .82), (1, .92)])
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for y in range(h):
@@ -128,7 +128,18 @@ def text_layer(size, items) -> Image.Image:
             _caps(d, it["text"], w / 2, it["y"], it["px"], color, it.get("track", 0.42))
         else:
             d.text((w / 2, it["y"]), it["text"], font=_font(it["kind"], it["px"]), fill=color, anchor="ms")
-    return layer
+    return _with_halo(layer)
+
+
+def _with_halo(layer: Image.Image) -> Image.Image:
+    """A soft glow in the wash colour right behind the letters, so text stays readable on busy photos."""
+    from PIL import ImageFilter
+    a = layer.getchannel("A")
+    glow = a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(14))
+    glow = glow.point(lambda v: min(255, int(v * 1.6)) * 0.82)
+    halo = Image.new("RGBA", layer.size, CREAM + (0,))
+    halo.putalpha(glow.convert("L"))
+    return Image.alpha_composite(halo, layer)
 
 
 def headline_items(h1, h2, top, w, start_px):

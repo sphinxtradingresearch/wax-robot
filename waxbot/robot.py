@@ -425,11 +425,18 @@ def handle_updates(cfg, state):
             continue
         if ev["kind"] == "action":
             post = st.find_post(state, ev["post_id"])
-            while post and post["status"] == "replaced":          # she answered an older version:
+            if post and post["status"] == "replaced" and ev["action"] == "a":
+                # she APPROVED an older version: that's the one she wants. Bring it back, retire the others.
+                for other in state["posts"]:
+                    if other is not post and other["slot_time"] == post["slot_time"] \
+                            and other["status"] in ("pending", "scheduled"):
+                        other["status"] = "replaced"
+                post["status"] = "pending"
+            while post and post["status"] == "replaced":          # REDO/NO on an older version:
                 newer = [p for p in state["posts"] if p.get("revised_from") == post["id"]]
                 if not newer:
                     break
-                post = newer[-1]                                  # use the newest one instead
+                post = newer[-1]                                  # applies to the newest one
                 ev["post_id"] = post["id"]
             if not post or post["status"] not in ("pending", "scheduled", "approved"):
                 c.ack(ev, "Already handled")
@@ -446,7 +453,7 @@ def handle_updates(cfg, state):
                 n, rate = st.approval_stats(state, cfg)
                 c.ack(ev, "Approved")
                 if c.name == "email":
-                    c.send_text(f"Approved: {when} is scheduled. (approval rate {rate:.0%} of {n})")
+                    c.send_text(f"Approved: {when} is scheduled." + (f" (approval rate {rate:.0%} of {n})" if n >= 10 else ""))
             elif ev["action"] == "s":
                 post["status"] = "skipped"
                 if needed_ok:
@@ -646,7 +653,7 @@ def answer_batch(cfg, state, now, ev):
     if done:
         n, rate = st.approval_stats(state, cfg)
         c.send_text("Approved and scheduled:\n" + "\n".join(f"  {d}" for d in done)
-                    + f"\n\n(approval rate {rate:.0%} of {n})")
+                    + (f"\n\n(approval rate {rate:.0%} of {n})" if n >= 10 else ""))
     else:
         c.send_text("Those posts were already answered - nothing changed.")
 
