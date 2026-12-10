@@ -1,5 +1,5 @@
 {
-  "approved_count": 0,
+  "approved_count": 1,
   "decisions": [
     {
       "post": "20261210-0900-idea-20261209153136-411",
@@ -444,7 +444,7 @@
         "layout": "luxe"
       },
       "seed": 982949,
-      "status": "replaced",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -603,7 +603,7 @@
         "top_set_by_her": true
       },
       "seed": 982949,
-      "status": "pending",
+      "status": "replaced",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -680,7 +680,8 @@
     "<CAEDGXJwvN3ZuJhOg4aLY__moOiPxAGrE_WKQTULTnJdLTfj2SA@mail.gmail.com>",
     "<CAEDGXJy0uzZ7TbkaCmkaJUUWP=u_m8tFTguf-fn9=TdB3C76Tg@mail.gmail.com>",
     "<CAEDGXJycSr-dVw7THYTqNQv-r8habK8dJapEOPh6EP_RuJDOPA@mail.gmail.com>",
-    "<CAJnB3b+kK2CtWqogQbMTWpVDEPhSk9A4caWQ1xmHJMht+hmBPg@mail.gmail.com>"
+    "<CAJnB3b+kK2CtWqogQbMTWpVDEPhSk9A4caWQ1xmHJMht+hmBPg@mail.gmail.com>",
+    "<CAEDGXJzHWpqQYfGzrXcwMB3R9FraUOkg2a7eY9a-62xeuAVozw@mail.gmail.com>"
   ],
   "style_hist": [
     {
