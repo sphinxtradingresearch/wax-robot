@@ -444,8 +444,8 @@
         "layout": "luxe"
       },
       "seed": 982949,
-      "status": "approved",
-      "errors": 0,
+      "status": "staged",
+      "errors": 1,
       "style": "luxe",
       "media": {
         "photo": "photos/_auto/gemini-3b6714099838.png",
@@ -488,7 +488,10 @@
       "files": [
         "queue/20261210-0900-idea-20261209162737-949-v1/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261210-0900-idea-20261209162737-949-v1/01.jpg"
+      ]
     },
     {
       "id": "20261210-0900-idea-20261209162737-949-v2",
