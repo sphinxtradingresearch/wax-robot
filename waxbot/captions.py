@@ -176,6 +176,10 @@ def write_words(idea: dict, fmt: str, cfg: dict, state: dict | None = None) -> d
         except Exception as e:  # noqa: BLE001 - any failure falls back to the template
             words = _fallback(idea, cfg)
             words["ai_error"] = str(e)[:200]
+    import re as _re
+    for k in ("kicker", "h1", "h2", "hook"):        # no chat formatting like _italic_ or *bold* on pictures
+        if isinstance(words.get(k), str):
+            words[k] = _re.sub(r"(?<!\w)[*_`]+|[*_`]+(?!\w)", "", words[k]).strip()
     if idea.get("headline"):                       # her own headline always wins
         words["h1"], words["h2"] = idea["headline"][0], idea["headline"][1]
     if idea.get("kicker"):

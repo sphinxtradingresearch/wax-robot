@@ -115,9 +115,16 @@ def _fit(kind, text, max_w, start, minimum=40):
     return px
 
 
+def clean(text: str) -> str:
+    """Removes chat formatting the AI sometimes adds (*bold*, _italic_, `code`)."""
+    import re
+    return re.sub(r"(?<!\w)[*_`]+|[*_`]+(?!\w)", "", text or "").strip()
+
+
 def text_layer(size, items) -> Image.Image:
     """items: dicts with kind caps|serif|italic|rule, text, y (baseline), px, color."""
     w, _ = size
+    items = [dict(it, text=clean(it["text"])) if "text" in it else it for it in items]
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for it in items:
@@ -212,7 +219,7 @@ def compose_funny(photo_path, words, cfg, out, size=(1080, 1350)) -> Path:
     base = (photo(photo_path, size) if photo_path else Image.new("RGB", size, (240, 226, 210))).convert("RGBA")
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    text = words.get("h1", "")
+    text = clean(words.get("h1", ""))
     px = 58
     while True:
         font = _var_font("fun-bold.ttf", px)
@@ -249,7 +256,7 @@ def compose_greeting(photo_path, words, cfg, out, size=(1080, 1350)) -> Path:
     base = Image.alpha_composite(base, wash)
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    greet = words.get("h1", "")
+    greet = clean(words.get("h1", ""))
     px = 150
     font = _var_font("script.ttf", px)
     lines = [greet]
@@ -277,7 +284,7 @@ def _compose_image(photo_path: Path, words: dict, cfg: dict, out: Path, size=(10
     base = photo(photo_path, size).convert("RGBA")
     base = Image.alpha_composite(base, veil(size))
     items = [dict(kind="caps", text=top_line(words, cfg), y=126, px=32, track=.32)]
-    items += headline_items(words["h1"], words.get("h2", ""), 175, w, 120)
+    items += headline_items(clean(words["h1"]), clean(words.get("h2", "")), 175, w, 120)
     items += cta_items(cfg, w, h, tall=False)
     img = Image.alpha_composite(base, text_layer(size, items)).convert("RGB")
     out.parent.mkdir(parents=True, exist_ok=True)
