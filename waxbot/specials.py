@@ -91,7 +91,7 @@ def parse_idea_email(text: str, attachments: list[tuple[str, bytes]], stamp: str
         low = line.lower()
         if low.startswith(("cheers", "thanks", "thank you", "--", "sent from my")) and lines:
             break
-        for k in ("date", "time", "format", "headline", "photo", "ai"):
+        for k in ("date", "time", "format", "headline", "photo", "ai", "style", "joke", "caption"):
             if low.startswith(k + ":"):
                 fields[k] = line.split(":", 1)[1].strip()
                 break
@@ -119,6 +119,13 @@ def parse_idea_email(text: str, attachments: list[tuple[str, bytes]], stamp: str
     idea = custom_idea(key, " ".join(lines) or "A post for The Wax Whisperer", fields.get("headline"), None, photo)
     idea["clip_path"] = clip
     idea["ai_video"] = fields.get("ai", "").lower().startswith("y")
+    brief = " ".join(lines)
+    if fields.get("style", "").lower().startswith(("fun", "cartoon", "joke")) or fields.get("joke"):
+        # her funny-post look: a cartoon of what she described, the joke in the black box
+        joke = fields.get("joke") or fields.get("headline") or (brief.split(". ")[0] if brief else "")
+        idea.update(layout="funny", joke=joke.strip(), scene=brief or joke, photo=None,
+                    caption=fields.get("caption") or "Send this to someone who needs a laugh today.")
+        idea["funny_custom"] = True
     fmt = fields.get("format", "").lower() or ("reel" if clip else "")
     out = {"key": key, "idea": idea,
            "format": ("reel" if fmt.startswith(("reel", "video")) else "image") if fmt else None}

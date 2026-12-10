@@ -77,6 +77,35 @@ SCENES = {
 
 ORDER = ["treatment", "spa", "glow", "still"]
 
+# Her ideas that mention a season get a look that fits it (instead of the normal rotation)
+SEASONS = [
+    (r"christmas|xmas|holiday|festive|santa|december|mistletoe|new year",
+     ("champagne", "cream", "mocha"),
+     "A cozy, festive holiday spa scene: a warm crackling fireplace, twinkling fairy lights, fresh pine "
+     "branches, a mug of hot spiced cider, soft knit blanket and candles. Warm, inviting and celebratory."),
+    (r"valentine|galentine|romantic|love",
+     ("blush", "hotpink"),
+     "A romantic spa still life with red roses, rose petals, a lit candle and a soft folded towel."),
+    (r"summer|beach|vacation|holiday trip|bikini|sunny",
+     ("champagne", "terracotta", "sage"),
+     "A bright summer scene: a sun hat, sunglasses, a beach towel and smooth legs in warm sunshine."),
+    (r"halloween|pumpkin|spooky|autumn|fall|thanksgiving",
+     ("terracotta", "mocha"),
+     "A warm autumn spa still life with small pumpkins, maple leaves, candles and cozy towels."),
+    (r"spring|easter|bloom",
+     ("lavender", "sage", "blush"),
+     "A fresh spring spa still life with tulips, pastel flowers and soft folded towels."),
+]
+
+
+def season_for(idea: dict):
+    import re
+    text = " ".join(str(idea.get(k, "")) for k in ("brief", "hook", "caption", "headline")).lower()
+    for pattern, palettes, scene in SEASONS:
+        if re.search(rf"\b({pattern})", text):
+            return palettes, scene
+    return None
+
 PREFERRED = {   # the scene that best fits an idea, used when it is that idea's turn for that kind
     "first-wax-5-steps": "pot", "does-brazilian-hurt": "leg", "myth-thicker": "smooth", "minute-by-minute": "room",
     "wax-vs-shave-vs-laser": "smooth", "guys-welcome": "back", "meds-check": "lotion", "room-tour": "room",
@@ -95,6 +124,13 @@ def pick(state: dict, idea: dict, rnd: random.Random) -> dict:
         return {"palette": "cream", "scene": "cartoon"}
     if idea.get("layout") == "greeting":
         return {"palette": idea.get("palette", "cream"), "scene": "holiday"}
+    season = season_for(idea) if idea.get("custom") else None
+    if season and not idea.get("scene"):
+        idea["scene"] = season[1]                        # her idea's photo matches the season
+        pal = rnd.choice(season[0])
+        hist.append({"palette": pal, "scene": "holiday"})
+        del hist[:-30]
+        return {"palette": pal, "scene": "holiday"}
     recent_pal = [h["palette"] for h in hist[-3:]]
     recent_scene = [h["scene"] for h in hist[-8:]]
     options = [p for p in PALETTES if p not in recent_pal] or list(PALETTES)

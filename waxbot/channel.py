@@ -66,20 +66,23 @@ class EmailChannel:
         self.to = extra or (listed[0] if listed else self.user)
         self.admin = cfg.get("approval", {}).get("admin_email") or self.user
 
-    def alert(self, what, details=""):
-        """URGENT email to the admin (him) when the robot is stuck or didn't understand her."""
+    def alert(self, what, details="", info=False):
+        """URGENT email to the admin (him) when the robot is stuck or didn't understand her.
+        info=True: just letting him know, nothing to do (subject says FYI)."""
         if not self.enabled():
             print("[alert]", what, details)
             return
         msg = EmailMessage()
         msg["From"] = f"Wax Whisperer Robot <{self.user}>"
         msg["To"] = self.admin
-        msg["Subject"] = f"URGENT - Wax robot: {what}"[:150]
-        msg["X-Priority"] = "1"
-        msg["Importance"] = "High"
+        msg["Subject"] = (f"FYI - Wax robot: {what}" if info else f"URGENT - Wax robot: {what}")[:150]
+        if not info:
+            msg["X-Priority"] = "1"
+            msg["Importance"] = "High"
         msg[ROBOT_HEADER] = "1"
-        msg.set_content(f"{what}\n\n{details}\n\nThe robot is waiting on you - reply to her or fix it on GitHub.\n"
-                        "- Your Wax Whisperer robot")
+        footer = ("Nothing for you to do - this is just to let you know." if info
+                  else "The robot is waiting on you - reply to her or fix it on GitHub.")
+        msg.set_content(f"{what}\n\n{details}\n\n{footer}\n- Your Wax Whisperer robot")
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
             s.login(self.user, self.pw)
             s.send_message(msg)
@@ -430,7 +433,7 @@ class TelegramChannel:
     def send_text(self, text, subject=None, buttons=None):
         telegram.send_text(text)
 
-    def alert(self, what, details=""):
+    def alert(self, what, details="", info=False):
         telegram.send_text(f"URGENT: {what}\n{details[:800]}")
 
     def send_batch(self, batch_id, items):

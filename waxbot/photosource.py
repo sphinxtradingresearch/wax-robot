@@ -11,6 +11,7 @@ Downloaded files are kept under photos/_auto/ so a Reel can be rebuilt identical
 import base64
 import hashlib
 import random
+import re
 import time
 import urllib.parse
 from pathlib import Path
@@ -85,20 +86,27 @@ CARTOON = ("A warm, funny hand-drawn illustration in a coloured-pencil and gouac
 
 def prompt_for(idea: dict, ratio: str, style: dict | None = None) -> tuple[str, str]:
     if idea.get("layout") == "funny":
-        return "cartoon", CARTOON.format(scene=idea.get("scene", ""), ratio=ratio)
+        scene = (idea.get("scene_override") or idea.get("scene", "")).strip().rstrip(".") + "."
+        return "cartoon", CARTOON.format(scene=scene, ratio=ratio)
     if style and style.get("scene") == "holiday":
         from .styles import PALETTES
         pal = PALETTES[style["palette"]]
-        light = "Low, warm candlelight." if pal["dark"] else "Soft, flattering natural light."
-        return "holiday", STYLED.format(scene=idea.get("scene", ""), light=light, mood=pal["mood"], ratio=ratio)
+        scene = idea.get("scene_override") or idea.get("scene", "")
+        light = ("Warm, glowing firelight and candlelight." if re.search(r"fire|candle|cozy|festive", scene, re.I)
+                 else "Low, warm candlelight." if pal["dark"] else "Soft, flattering natural light.")
+        return "holiday", STYLED.format(scene=scene, light=light, mood=pal["mood"], ratio=ratio)
     if style:
         from .styles import PALETTES, SCENES
         pal = PALETTES[style["palette"]]
         light = ("Low, warm candlelight with rich shadows." if pal["dark"]
                  else "Soft, flattering natural window light with gentle shadows.")
-        scene = SCENES[style["scene"]][1]
+        scene = SCENES.get(style["scene"], ("", ""))[1]
         if idea.get("custom") and idea.get("scene"):
             scene = idea["scene"]
+        if idea.get("scene_override"):
+            scene = idea["scene_override"]
+            if re.search(r"fire|candle|cozy|festive|christmas", scene, re.I):
+                light = "Warm, glowing firelight and candlelight."
         return style["scene"], STYLED.format(scene=scene, light=light, mood=pal["mood"], ratio=ratio)
     if idea.get("custom"):
         scene = idea.get("scene") or (f"A calm still life that suits this post: {idea['brief']} "

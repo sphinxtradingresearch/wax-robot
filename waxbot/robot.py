@@ -369,7 +369,7 @@ def check_mode_gate(cfg, state, now):
             if p["status"] == "scheduled":
                 p["status"] = "pending"
         ch().alert("Automatic mode was switched on without her - switched back to approval",
-                   "Every post again waits for her OK.")
+                   "Every post again waits for her OK.", info=True)
     if st.auto_mode(state, cfg) or state.get("mode_question_open"):
         return
     nxt = state.get("next_checkin")
@@ -576,11 +576,14 @@ def revise_post(cfg, state, post, note):
     if want_photo and not new["media"].get("source") == "own":
         idea = post.get("custom_idea") or next((i for i in IDEAS if i["id"] == post["idea_id"]), {"id": post["idea_id"]})
         idea = dict(idea)
-        photo_note = re.sub(r"\b(new|different|another|change|the|a|background|photo|picture|pic|image|please)\b",
-                            " ", leftover, flags=re.I).strip(" ,.")
+        photo_note = re.sub(r"\b(new|different|another|change|background|photo|picture|pic|image|please)\b",
+                            " ", leftover, flags=re.I)
+        photo_note = re.sub(r"\s+", " ", photo_note).strip(" ,.:;-")
         style = {"palette": new["media"].get("palette", "cream"),
                  "scene": new["media"].get("style", {}).get("scene", "leg")}
-        if photo_note and len(photo_note) > 3:
+        if photo_note and len(photo_note.split()) >= 3:
+            idea["scene_override"] = photo_note[:1].upper() + photo_note[1:] + "."   # her words become the scene
+        elif photo_note:
             idea["photo_note"] = photo_note
         path, src = photosource.fetch(idea, post["format"], random.Random(), style)
         if path:
