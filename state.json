@@ -164,7 +164,7 @@
       "files": [
         "queue/20261213-1930-first-wax-5-steps/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612100004"
     },
     {
       "id": "20261214-1830-fun-hair-today",
@@ -212,7 +212,7 @@
       "files": [
         "queue/20261214-1830-fun-hair-today/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612100004"
     },
     {
       "id": "20261216-1200-room-tour",
@@ -271,7 +271,7 @@
       "files": [
         "queue/20261216-1200-room-tour/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612100004"
     },
     {
       "id": "20261217-0900-first-48-hours",
@@ -332,7 +332,7 @@
       "files": [
         "queue/20261217-0900-first-48-hours/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612100004"
     },
     {
       "id": "20261210-0900-idea-20261209162737-949",
@@ -647,13 +647,75 @@
       "files": [
         "queue/20261210-0900-idea-20261209162737-949-v3/01.jpg"
       ]
+    },
+    {
+      "id": "20261220-1930-does-brazilian-hurt",
+      "slot_index": 3,
+      "slot_time": "2026-12-20T19:30:00-07:00",
+      "slot_hhmm": "19:30",
+      "format": "image",
+      "idea_id": "does-brazilian-hurt",
+      "pillar": "calm",
+      "words": {
+        "kicker": "The honest truth",
+        "h1": "Does it hurt?",
+        "h2": "An honest answer.",
+        "pairs": [
+          [
+            "First visit",
+            "most tender"
+          ],
+          [
+            "Good technique",
+            "makes a difference"
+          ]
+        ],
+        "hook": "Does it hurt? Here is an honest answer.",
+        "slides": [
+          "A little - for a second at a time",
+          "The first visit is the most tender",
+          "By visit 3 most clients say it's easy",
+          "Good technique and the right wax make a big difference",
+          "You can ask me to pause any time"
+        ],
+        "caption": "Transparency is always part of a comfortable, professional experience here in Langley. It gets easier with every single visit.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #esthetician #walnutgrove #smoothskin",
+        "voiceover": "People always ask if a Brazilian hurts. The honest truth? It is a little tender for a second at a time, especially on your first visit. But with the right wax and technique, it gets easier very quickly.",
+        "ai_text": true,
+        "palette": "noir",
+        "layout": "luxe"
+      },
+      "seed": 331103,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-afae4ef7abc7.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "noir",
+          "scene": "leg"
+        },
+        "palette": "noir",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-afae4ef7abc7.png"
+        ]
+      },
+      "created": "2026-12-10T00:04:55.683893-07:00",
+      "files": [
+        "queue/20261220-1930-does-brazilian-hurt/01.jpg"
+      ],
+      "batch": "batch-202612100004"
     }
   ],
   "used_ideas": [
     "first-wax-5-steps",
     "fun-hair-today",
     "room-tour",
-    "first-48-hours"
+    "first-48-hours",
+    "does-brazilian-hurt"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-09T15:31:36.129710-07:00",
@@ -703,9 +765,22 @@
     {
       "palette": "lavender",
       "scene": "honey"
+    },
+    {
+      "palette": "noir",
+      "scene": "leg"
     }
   ],
   "specials_done": [],
   "dated_ideas": [],
-  "idea_queue": []
+  "idea_queue": [],
+  "batches": {
+    "batch-202612100004": [
+      "20261213-1930-first-wax-5-steps",
+      "20261214-1830-fun-hair-today",
+      "20261216-1200-room-tour",
+      "20261217-0900-first-48-hours",
+      "20261220-1930-does-brazilian-hurt"
+    ]
+  }
 }
