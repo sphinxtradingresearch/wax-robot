@@ -444,7 +444,7 @@
         "layout": "luxe"
       },
       "seed": 982949,
-      "status": "staged",
+      "status": "published",
       "errors": 2,
       "style": "luxe",
       "media": {
@@ -491,7 +491,10 @@
       "_counted": true,
       "site_files": [
         "20261210-0900-idea-20261209162737-949-v1/01.jpg"
-      ]
+      ],
+      "ig_media_id": "18142596670728002",
+      "published_at": "2026-12-10T12:54:05.458356-07:00",
+      "permalink": "https://www.instagram.com/p/Dgx85HADQm4/"
     },
     {
       "id": "20261210-0900-idea-20261209162737-949-v2",
