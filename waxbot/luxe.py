@@ -48,6 +48,16 @@ FRAME = INK
 MONO = False
 
 
+def top_line(words: dict, cfg: dict) -> str:
+    """The small line at the top: her business name, unless she asked for something else on that post
+    (or config.yaml -> brand_on_top: false lets the AI choose a label like 'Festive preparation')."""
+    if words.get("top_set_by_her"):
+        return words.get("kicker") or cfg["business"]["name"]
+    if cfg.get("brand_on_top", True):
+        return cfg["business"]["name"]
+    return words.get("kicker") or cfg["business"]["name"]
+
+
 def _font(kind: str, px: int) -> ImageFont.FreeTypeFont:
     name = {"serif": "lux-serif.ttf", "italic": "lux-serif-italic.ttf", "caps": "lux-caps.ttf"}[kind]
     return ImageFont.truetype(str(FONTS / name), px)
@@ -255,7 +265,7 @@ def _compose_image(photo_path: Path, words: dict, cfg: dict, out: Path, size=(10
     w, h = size
     base = photo(photo_path, size).convert("RGBA")
     base = Image.alpha_composite(base, veil(size))
-    items = [dict(kind="caps", text=words.get("kicker") or cfg["business"]["name"], y=126, px=32, track=.32)]
+    items = [dict(kind="caps", text=top_line(words, cfg), y=126, px=32, track=.32)]
     items += headline_items(words["h1"], words.get("h2", ""), 175, w, 120)
     items += cta_items(cfg, w, h, tall=False)
     img = Image.alpha_composite(base, text_layer(size, items)).convert("RGB")
@@ -316,7 +326,7 @@ def _build_reel(photo_path: Path | None, words: dict, cfg: dict, workdir: Path, 
     pairs = [(words["h1"], words.get("h2", ""))] + [tuple(p) for p in words.get("pairs", [])][:2]
     step = 3.4
     layers = []   # (png, fade_in_start, fade_out_start)
-    kicker = text_layer((W, H), [dict(kind="caps", text=words.get("kicker") or cfg["business"]["name"],
+    kicker = text_layer((W, H), [dict(kind="caps", text=top_line(words, cfg),
                                       y=250, px=38, track=.3)])
     kicker.save(workdir / "k.png")
     layers.append((workdir / "k.png", 0.3, step))

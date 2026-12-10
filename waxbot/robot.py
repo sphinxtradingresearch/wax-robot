@@ -425,6 +425,12 @@ def handle_updates(cfg, state):
             continue
         if ev["kind"] == "action":
             post = st.find_post(state, ev["post_id"])
+            while post and post["status"] == "replaced":          # she answered an older version:
+                newer = [p for p in state["posts"] if p.get("revised_from") == post["id"]]
+                if not newer:
+                    break
+                post = newer[-1]                                  # use the newest one instead
+                ev["post_id"] = post["id"]
             if not post or post["status"] not in ("pending", "scheduled", "approved"):
                 c.ack(ev, "Already handled")
                 continue
@@ -561,7 +567,22 @@ def revise_post(cfg, state, post, note):
                 else:
                     words[lst][i] = _swap_in(item, old, rep_)
         changed.append(f'"{old}" \u2192 "{rep_}"' + ("" if hit else " (that word wasn't in the post)"))
-    leftover = note
+    top = None
+    for clause in re.split(r"\s*(?:[,;.]|\band\b|\balso\b|\bthen\b)\s*", note, flags=re.I):
+        top = re.match(r'^(?:please\s+)?(?:put|have|place|set|use|show|add)\s+["\u201c]?(.+?)["\u201d]?'
+                       r'\s+(?:at|on|as|across|in)\s+the\s+top(?:\s+line)?\s*$', clause.strip(), re.I) or \
+            re.match(r'^(?:the\s+)?top\s+(?:line|text)\s*(?:should\s+say|to\s+say|says|:|=|to)\s*["\u201c]?(.+?)["\u201d]?\s*$',
+                     clause.strip(), re.I)
+        if top:
+            break
+    if top:
+        words["kicker"] = top.group(1).strip()
+        words["top_set_by_her"] = True
+        changed.append(f'top line \u2192 "{words["kicker"]}"')
+        note_rest = note.replace(top.group(0), " ")
+    else:
+        note_rest = note
+    leftover = note_rest
     for old, rep_ in pairs:
         leftover = re.sub(rf"(?:change|replace|swap)?\s*[\"\u201c']?{re.escape(old)}[\"\u201d']?\s*(?:to|with|for|->|\u2192)\s*"
                           rf"[\"\u201c']?{re.escape(rep_)}[\"\u201d']?", " ", leftover, flags=re.I)
@@ -590,7 +611,8 @@ def revise_post(cfg, state, post, note):
             new["media"].update(photo=str(path), source=src, style=style, photos=[str(path)])
             changed.append("new photo")
         leftover = ""                                   # the rest of the note described the photo
-    elif leftover and not (pal and len(leftover.split()) <= 4):
+    elif leftover and not (pal and len(re.sub(r"\b(and|it|make|a|bit|little|more|the|please)\b", " ", leftover, flags=re.I).split()) <= 2) \
+            and len(leftover.split()) > 1:
         words.update(captions.revise(words, leftover, cfg))
         changed.append(f"rewrote: {leftover}")
     if not changed:
