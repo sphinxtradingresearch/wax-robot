@@ -15,6 +15,11 @@
       "post": "20261210-0900-idea-20261209162737-949-v1",
       "action": "r",
       "at": "2026-12-09T18:01:44.939539-07:00"
+    },
+    {
+      "post": "20261210-0900-idea-20261209162737-949-v2",
+      "action": "r",
+      "at": "2026-12-09T18:15:50.907069-07:00"
     }
   ],
   "mode": "approval",
@@ -518,7 +523,7 @@
         "layout": "luxe"
       },
       "seed": 982949,
-      "status": "pending",
+      "status": "replaced",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -561,6 +566,86 @@
       "note": "new background: a cute gingerbread man lying on a tiny spa table with a little red towel, a gloved hand gently waxing off one of his gumdrop buttons, cozy fireplace, pine branches and twinkle lights behind, make it gold",
       "files": [
         "queue/20261210-0900-idea-20261209162737-949-v2/01.jpg"
+      ],
+      "_counted": true
+    },
+    {
+      "id": "20261210-0900-idea-20261209162737-949-v3",
+      "slot_index": 2,
+      "slot_time": "2026-12-10T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "idea-20261209162737",
+      "pillar": "offer",
+      "words": {
+        "kicker": "The Wax Whisperer",
+        "h1": "Get smooth before",
+        "h2": "the Christmas parties.",
+        "pairs": [
+          [
+            "Get smooth before",
+            "the Christmas parties."
+          ],
+          [
+            "Book early,",
+            "spots fill fast in December."
+          ]
+        ],
+        "hook": "Get smooth before the Christmas parties.",
+        "slides": [
+          "Get smooth before the Christmas parties - book early, spots fill fast in December"
+        ],
+        "caption": "December social calendars fill quickly, and my schedule is booking up fast. Prepare for your upcoming festivities with a comfortable, professional experience here in Langley.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #smoothskin #ingrownhair #mensgrooming",
+        "voiceover": "Getting ready for the holiday season takes a bit of planning. Make sure you book your appointment early to secure your preferred time before the Christmas parties begin.",
+        "ai_text": true,
+        "palette": "champagne",
+        "layout": "luxe",
+        "top_set_by_her": true
+      },
+      "seed": 982949,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-be30bddd158d.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "champagne",
+          "scene": "honey"
+        },
+        "palette": "champagne",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-be30bddd158d.png"
+        ]
+      },
+      "created": "2026-12-09T16:28:04.309708-07:00",
+      "custom_idea": {
+        "id": "idea-20261209162737",
+        "pillar": "offer",
+        "custom": true,
+        "brief": "Get smooth before the Christmas parties - book early, spots fill fast in December",
+        "hook": "Get smooth before the Christmas parties - book early, spots fill fast in December",
+        "slides": [
+          "Get smooth before the Christmas parties - book early, spots fill fast in December"
+        ],
+        "caption": "Get smooth before the Christmas parties - book early, spots fill fast in December",
+        "headline": null,
+        "scene": null,
+        "photo_path": null,
+        "kicker": null,
+        "photo": null,
+        "layout": "luxe",
+        "palette": null,
+        "clip_path": null,
+        "ai_video": false
+      },
+      "revised_from": "20261210-0900-idea-20261209162737-949-v2",
+      "note": "Darken the font. Put The Wax Whisperer at the top",
+      "files": [
+        "queue/20261210-0900-idea-20261209162737-949-v3/01.jpg"
       ]
     }
   ],
@@ -594,7 +679,8 @@
     "<CAEDGXJwzO3N=Nsm8in35tMgCbjLELqNrKTzRJ9Qxn6tdtiy0VA@mail.gmail.com>",
     "<CAEDGXJwvN3ZuJhOg4aLY__moOiPxAGrE_WKQTULTnJdLTfj2SA@mail.gmail.com>",
     "<CAEDGXJy0uzZ7TbkaCmkaJUUWP=u_m8tFTguf-fn9=TdB3C76Tg@mail.gmail.com>",
-    "<CAEDGXJycSr-dVw7THYTqNQv-r8habK8dJapEOPh6EP_RuJDOPA@mail.gmail.com>"
+    "<CAEDGXJycSr-dVw7THYTqNQv-r8habK8dJapEOPh6EP_RuJDOPA@mail.gmail.com>",
+    "<CAJnB3b+kK2CtWqogQbMTWpVDEPhSk9A4caWQ1xmHJMht+hmBPg@mail.gmail.com>"
   ],
   "style_hist": [
     {
