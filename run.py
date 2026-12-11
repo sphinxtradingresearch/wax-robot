@@ -9,7 +9,9 @@
   python run.py test-idea         # practice run of her IDEA email (nothing saved or posted)
 """
 import random
+import os
 import sys
+from pathlib import Path
 
 from waxbot import captions, robot, telegram
 from waxbot.config import ROOT, load_config, secret
@@ -350,6 +352,46 @@ FACE_TESTS = [
 ]
 
 
+WELCOME_LINE = "Hi, it's so good to see you again!"
+
+
+def _speech_start(clip: Path) -> float:
+    """Seconds into the clip where the AI voice starts talking (first sound after silence)."""
+    import re
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-i", str(clip), "-af", "silencedetect=noise=-32dB:d=0.25", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
+    if starts and starts[0] > 0.2:          # sound from the very beginning
+        return 0.0
+    return ends[0] if ends else 0.5
+
+
+def her_voice_on_clip(clip: Path, out_dir: Path) -> list[Path]:
+    """Her Chatterbox voice saying WELCOME_LINE, laid onto the welcome clip where the AI voice
+    started talking (the AI voice is removed). Returns [video with her voice, her line as mp3].
+    The lips were drawn for the AI voice saying the same words, so they line up roughly, not perfectly -
+    a lip-sync tool (HeyGen, or later an automatic one) fixes that using the mp3."""
+    import subprocess
+    from waxbot import voice
+    if not voice.reference():
+        raise RuntimeError("no voice/reference recording on GitHub")
+    wav = voice.cloned_voice(WELCOME_LINE, out_dir / "her-line.wav")
+    if not wav:
+        raise RuntimeError("Chatterbox is not installed (the install step failed)")
+    mp3 = out_dir / "Her voice - welcome line.mp3"
+    subprocess.run(["ffmpeg", "-y", "-i", str(wav), "-b:a", "160k", str(mp3)], check=True, capture_output=True)
+    at = _speech_start(clip)
+    ms = int(at * 1000)
+    out = out_dir / "Face test 1 - welcome - with her voice.mp4"
+    subprocess.run(["ffmpeg", "-y", "-i", str(clip), "-i", str(wav), "-filter_complex",
+                    f"[1:a]adelay={ms}|{ms},apad[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)], check=True, capture_output=True)
+    print(f"Her voice placed at {at:.2f}s")
+    return [out, mp3]
+
+
 def face_video_test():
     """Test clips that look like her (Gemini Omni Flash, ~8 s, 9:16, 720p, about $1 each) from the photos
     in the newest 'FACE' email, emailed to you only. Nothing is posted.
@@ -377,7 +419,10 @@ def face_video_test():
         notes.append(f"Necklaces removed from {changed} of {len(photos)} photos (cleaned copies attached).")
     avoid = "necklaces or jewelry" if fv.get("no_jewelry", True) else ""
     clips = []
+    only = os.environ.get("FACE_ONLY", "").strip().lower()      # "welcome" = just the welcome clip (saves ~$1)
     for name, prompt, speaks in FACE_TESTS:
+        if only and only not in name.lower():
+            continue
         full = prompt + " About 8 seconds long. Natural skin and realistic hands. No text on screen."
         try:
             clips.append(facevideo.make_clip(full, refs, out_dir / f"Face test {name}.mp4", avoid=avoid))
@@ -386,6 +431,15 @@ def face_video_test():
             traceback.print_exc()
             notes.append(f"  {name}: FAILED - {str(e)[:300]}")
     files += clips
+    welcome = next((f for f in clips if "welcome" in f.name), None)
+    if welcome:
+        try:
+            extra = her_voice_on_clip(welcome, out_dir)
+            files += extra
+            notes.append("  Her Chatterbox voice: added (see 'with her voice' + the mp3 for HeyGen)")
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            notes.append(f"  Her Chatterbox voice: not added - {str(e)[:300]}")
     if refs is not photos:
         for i, p in enumerate(refs):
             f = out_dir / f"cleaned photo {i + 1}.jpg"
