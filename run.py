@@ -283,10 +283,11 @@ def preview_styles():
 
 
 VOICE_LINES = [
-    "Hi, I'm the Wax Whisperer! Nervous about your first wax? Don't be.",
-    "I'll walk you through every step, and most people are surprised how quick it is!",
-    "Smooth for weeks, not days. Come try us out. What have you got to lose? Hair?",
-    "Book online anytime. The link is in my bio!",
+    "Hi, I'm the Wax Whisperer.",
+    "So, nervous about your first wax? Honestly, don't be.",
+    "I'll walk you through every step, and most people are surprised how quick it is.",
+    "Smooth for weeks, not days. Come try us out. What have you got to lose? Hair? [chuckle]",
+    "Book online anytime, the link's in my bio.",
 ]
 VOICE_TRIES = [("A - natural", 0.5, 0.5), ("B - lively", 0.75, 0.3), ("C - very lively", 1.0, 0.25)]
 
@@ -310,23 +311,15 @@ def voice_sample():
     try:
         files = []
         rc = cfg.get("reels", {})
-        tries = [("from config", float(rc.get("voice_expression", 0.75)), float(rc.get("voice_pace", 0.3)))]
-        for label, expr, pace in tries:
-            parts = []
-            for i, line in enumerate(VOICE_LINES):
-                p = voice.cloned_voice(line, out_dir / f"{label[0]}{i}.wav", expression=expr, pace=pace)
-                if not p:
-                    raise RuntimeError("Chatterbox is not installed (the install step failed)")
-                parts.append(p)
-                print("made", p)
-            lst = out_dir / f"{label[0]}.txt"
-            lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
-            joined = out_dir / f"{label[0]}-joined.wav"
-            subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), str(joined)],
-                           check=True, capture_output=True)
-            mp3 = out_dir / f"Voice {label}.mp3"
-            subprocess.run(["ffmpeg", "-y", "-i", str(joined), "-af", "loudnorm=I=-16", "-b:a", "128k", str(mp3)],
-                           check=True, capture_output=True)
+        kind = rc.get("voice_model", "turbo")
+        tries = [(kind, rc.get("voice_variety", 0.7), rc.get("voice_room", 0.15))]
+        for k in [kind, "classic" if kind == "turbo" else "turbo"]:          # yours first, then the other
+            mp3 = out_dir / f"Her AI voice - {k}.mp3"
+            wav = voice.cloned_voice(" ".join(VOICE_LINES), out_dir / f"sample-{k}.wav", model_kind=k)
+            if not wav:
+                raise RuntimeError("Chatterbox is not installed (the install step failed)")
+            subprocess.run(["ffmpeg", "-y", "-i", str(wav), "-b:a", "160k", str(mp3)], check=True,
+                           capture_output=True)
             files.append(mp3)
         orig = out_dir / "Her real recording.mp3"
         subprocess.run(["ffmpeg", "-y", "-i", str(ref), "-b:a", "128k", str(orig)], check=True, capture_output=True)
@@ -335,10 +328,12 @@ def voice_sample():
         traceback.print_exc()
         c.send_text(f"Voice sample failed: {e}", subject="[WW] Voice sample: problem")
         sys.exit(1)
-    c._send("[WW] Voice sample - her AI voice with your current settings",
-            f"Attached:\n  Voice from config.mp3  (voice_expression {tries[0][1]}, voice_pace {tries[0][2]})"
-            "  <- exactly what the robot uses\n  Her real recording.mp3\n\n"
-            "To change it: config.yaml -> reels: voice_expression / voice_pace, then run Voice sample again.\n\n"
+    c._send("[WW] Voice sample - Turbo vs classic",
+            f"Attached:\n  Her AI voice - {tries[0][0]}.mp3  <- what the robot uses now "
+            f"(voice_variety {tries[0][1]}, voice_room {tries[0][2]})\n"
+            "  Her AI voice - (the other model).mp3  <- for comparison\n  Her real recording.mp3\n\n"
+            "To change it: config.yaml -> reels: voice_model (turbo/classic), voice_variety, voice_room, "
+            "then run Voice sample again.\n\n"
             "What it says:\n  " + "\n  ".join(VOICE_LINES) + "\n\nNothing was posted. - Your Wax Whisperer robot",
             files)
     print("RESULT: emailed")
