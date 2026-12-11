@@ -39,7 +39,7 @@ Return JSON only:
   "hook": "same idea as h1 + h2 as one sentence",
   "slides": ["max 12 words each", ...  same number of slides as given],
   "caption": "2-4 short, professional sentences in this style: {shape}. Don't open with any of these: {avoid}. {tag}Then a blank line, then exactly: {cta}",
-  "voiceover": "what she would say out loud over the reel, 25-45 words, first person"}}"""
+  "voiceover": "what she says out loud over the reel, 25-45 words, first person, written the way people actually talk: contractions (I'll, you're), short sentences, a natural opener now and then (So, Honestly, Okay), commas where she'd breathe, no ad-speak, no hashtags or emoji. You may add ONE [chuckle] after a light joke, never more."}}"""
 
 
 def cta_text(cfg: dict) -> str:
