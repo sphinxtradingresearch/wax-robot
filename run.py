@@ -340,46 +340,60 @@ def voice_sample():
 
 
 FACE_TESTS = [
-    ("1 - welcome", "A warm, photorealistic vertical video. The woman greets a client at the door of her bright, "
-     "spotless waxing studio in Langley, smiling naturally and gesturing them inside. Gentle handheld camera."),
+    ("1 - welcome", "A warm, photorealistic vertical video. The woman opens the door of her bright, spotless waxing "
+     "studio, smiles warmly at the camera and says, in a friendly, natural voice: \"Hi, it's so good to see you "
+     "again!\" Then she gestures the client inside. Gentle handheld camera. Soft room sound, no music.",
+     True),
     ("2 - at work", "A photorealistic vertical video. The woman, wearing black nitrile gloves, stands at a treatment "
-     "bed stirring a warm wax pot with a wooden spatula, then looks up at the camera and smiles."),
-    ("3 - relaxed", "A photorealistic vertical video. The woman sits on a soft cream sofa in her cozy studio lounge "
-     "with candles and plants, laughs naturally and gives a small wave to the camera."),
+     "bed stirring a warm wax pot with a wooden spatula, then looks up at the camera and smiles. No dialogue, soft "
+     "ambient room sound only.", False),
 ]
 
 
 def face_video_test():
-    """Makes 3 short test clips that look like her (Gemini Omni Flash, ~8 s, 9:16, 720p, about $1 each)
-    from the photos in the newest 'FACE' email, and emails them to you only. Nothing is posted."""
+    """Test clips that look like her (Gemini Omni Flash, ~8 s, 9:16, 720p, about $1 each) from the photos
+    in the newest 'FACE' email, emailed to you only. Nothing is posted.
+    Her photos first get necklaces/jewelry removed by Gemini's image editor (about 4c a photo); the
+    cleaned photos are attached so you can check her face wasn't changed. Her originals stay in Gmail."""
     import traceback
     from waxbot import channel, facevideo
     cfg = load_config()
+    fv = cfg.get("face_video", {}) or {}
     c = channel.get(cfg)
     if getattr(c, "user", None):
         c.to = c.user
     out_dir = ROOT / "preview"
-    clips, notes = [], []
+    files, notes = [], []
     try:
         photos = facevideo.face_photos()
         print(f"Using {len(photos)} reference photos")
     except Exception as e:  # noqa: BLE001
         c.send_text(f"Face video test: {e}", subject="[WW] Face video test: problem")
         sys.exit(1)
-    for name, prompt in FACE_TESTS:
-        full = (prompt + " About 8 seconds long. Natural skin and realistic hands. No dialogue, no text on screen, "
-                "soft ambient room sound only.")
+    refs = photos
+    if fv.get("clean_photos", True):
+        refs = facevideo.clean_photos(photos)
+        changed = sum(1 for a, b in zip(photos, refs) if a != b)
+        notes.append(f"Necklaces removed from {changed} of {len(photos)} photos (cleaned copies attached).")
+    avoid = "necklaces or jewelry" if fv.get("no_jewelry", True) else ""
+    clips = []
+    for name, prompt, speaks in FACE_TESTS:
+        full = prompt + " About 8 seconds long. Natural skin and realistic hands. No text on screen."
         try:
-            clips.append(facevideo.make_clip(full, photos, out_dir / f"Face test {name}.mp4"))
-            notes.append(f"  {name}: made")
+            clips.append(facevideo.make_clip(full, refs, out_dir / f"Face test {name}.mp4", avoid=avoid))
+            notes.append(f"  {name}: made" + (" (she speaks - the voice is AI-invented, not hers)" if speaks else ""))
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             notes.append(f"  {name}: FAILED - {str(e)[:300]}")
-    body = (f"{len(clips)} of {len(FACE_TESTS)} test clips made from {len(photos)} photos "
-            f"(Gemini Omni Flash, 720p vertical).\n\n" + "\n".join(notes) +
-            "\n\nNothing was posted. If they look like her, the robot can make clips like these for Reels "
-            "(with the 'AI info' label).\n- Your Wax Whisperer robot")
-    c._send("[WW] Face video test - " + ("clips attached" if clips else "problem"), body, clips)
+    files += clips
+    if refs is not photos:
+        for i, p in enumerate(refs):
+            f = out_dir / f"cleaned photo {i + 1}.jpg"
+            f.write_bytes(p)
+            files.append(f)
+    body = (f"Made from {len(photos)} photos of her (Gemini Omni Flash, 720p vertical).\n\n" + "\n".join(notes) +
+            "\n\nNothing was posted.\n- Your Wax Whisperer robot")
+    c._send("[WW] Face video test - " + ("clips attached" if clips else "problem"), body, files)
     print(body)
     if not clips:
         sys.exit(1)
