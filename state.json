@@ -1,5 +1,5 @@
 {
-  "approved_count": 1,
+  "approved_count": 5,
   "decisions": [
     {
       "post": "20261210-0900-idea-20261209153136-411",
@@ -20,6 +20,31 @@
       "post": "20261210-0900-idea-20261209162737-949-v2",
       "action": "r",
       "at": "2026-12-09T18:15:50.907069-07:00"
+    },
+    {
+      "post": "20261213-1930-first-wax-5-steps",
+      "action": "a",
+      "at": "2026-12-11T01:15:08.041793-07:00"
+    },
+    {
+      "post": "20261214-1830-fun-hair-today",
+      "action": "a",
+      "at": "2026-12-11T01:15:08.041793-07:00"
+    },
+    {
+      "post": "20261216-1200-room-tour",
+      "action": "a",
+      "at": "2026-12-11T01:15:08.041793-07:00"
+    },
+    {
+      "post": "20261217-0900-first-48-hours",
+      "action": "r",
+      "at": "2026-12-11T01:15:08.041793-07:00"
+    },
+    {
+      "post": "20261220-1930-does-brazilian-hurt",
+      "action": "a",
+      "at": "2026-12-11T01:15:08.041793-07:00"
     }
   ],
   "mode": "approval",
@@ -142,7 +167,7 @@
         "layout": "luxe"
       },
       "seed": 379238,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -164,7 +189,8 @@
       "files": [
         "queue/20261213-1930-first-wax-5-steps/01.jpg"
       ],
-      "batch": "batch-202612100004"
+      "batch": "batch-202612100004",
+      "_counted": true
     },
     {
       "id": "20261214-1830-fun-hair-today",
@@ -190,7 +216,7 @@
         "layout": "funny"
       },
       "seed": 591450,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -212,7 +238,8 @@
       "files": [
         "queue/20261214-1830-fun-hair-today/01.jpg"
       ],
-      "batch": "batch-202612100004"
+      "batch": "batch-202612100004",
+      "_counted": true
     },
     {
       "id": "20261216-1200-room-tour",
@@ -249,7 +276,7 @@
         "layout": "luxe"
       },
       "seed": 544022,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -271,7 +298,8 @@
       "files": [
         "queue/20261216-1200-room-tour/01.jpg"
       ],
-      "batch": "batch-202612100004"
+      "batch": "batch-202612100004",
+      "_counted": true
     },
     {
       "id": "20261217-0900-first-48-hours",
@@ -310,7 +338,7 @@
         "layout": "luxe"
       },
       "seed": 113638,
-      "status": "pending",
+      "status": "replaced",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -332,7 +360,8 @@
       "files": [
         "queue/20261217-0900-first-48-hours/01.jpg"
       ],
-      "batch": "batch-202612100004"
+      "batch": "batch-202612100004",
+      "_counted": true
     },
     {
       "id": "20261210-0900-idea-20261209162737-949",
@@ -691,7 +720,7 @@
         "layout": "luxe"
       },
       "seed": 331103,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -713,7 +742,129 @@
       "files": [
         "queue/20261220-1930-does-brazilian-hurt/01.jpg"
       ],
-      "batch": "batch-202612100004"
+      "batch": "batch-202612100004",
+      "_counted": true
+    },
+    {
+      "id": "20261217-0900-first-48-hours-v1",
+      "slot_index": 2,
+      "slot_time": "2026-12-17T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "first-48-hours",
+      "pillar": "aftercare",
+      "words": {
+        "kicker": "post-care ritual",
+        "h1": "Protect your skin",
+        "h2": "after every visit.",
+        "pairs": [
+          [
+            "Smooth results,",
+            "lasting comfort."
+          ],
+          [
+            "Expert care,",
+            "every time."
+          ]
+        ],
+        "hook": "Protect your skin after every visit.",
+        "slides": [
+          "Skip hot tubs, saunas and steam for twenty-four to forty-eight hours.",
+          "Hold off on heavy workouts until your skin has fully settled.",
+          "No tanning beds or direct sun exposure on the freshly waxed area.",
+          "Wear loose clothing and keep clean hands off the delicate skin.",
+          "Apply a gentle, fragrance-free moisturizer to nourish the area properly."
+        ],
+        "caption": "Where is the guide? Save this guide for after your appointment to ensure a comfortable, professional experience. Proper care protects your skin and maintains your results in Langley.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bridalprep #surreybc #walnutgrove",
+        "voiceover": "I always want you to love your results long after you leave my studio. Following a few simple steps in the first day or two keeps your skin feeling soft, comfortable, and beautifully refreshed.",
+        "ai_text": true,
+        "palette": "cream",
+        "layout": "luxe"
+      },
+      "seed": 113638,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-bc724835704f.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "lotion"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-bc724835704f.png"
+        ]
+      },
+      "created": "2026-12-09T15:32:23.769718-07:00",
+      "revised_from": "20261217-0900-first-48-hours",
+      "note": "Where is the guide?",
+      "files": [
+        "queue/20261217-0900-first-48-hours-v1/01.jpg"
+      ]
+    },
+    {
+      "id": "20261221-1830-hi-im",
+      "slot_index": 0,
+      "slot_time": "2026-12-21T18:30:00-07:00",
+      "slot_hhmm": "18:30",
+      "format": "image",
+      "idea_id": "hi-im",
+      "pillar": "meet",
+      "words": {
+        "kicker": "Meet your specialist",
+        "h1": "Your local wax,",
+        "h2": "done right.",
+        "pairs": [
+          [
+            "Local waxing",
+            "specialist"
+          ],
+          [
+            "Gentle care,",
+            "judgement-free"
+          ]
+        ],
+        "hook": "Your local wax, done right.",
+        "slides": [
+          "Local waxing specialist",
+          "A gentle, judgement-free experience",
+          "Let's get you smooth"
+        ],
+        "caption": "Nice to meet you! I am here to ensure you receive a comfortable, professional experience every time you visit the studio.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #surreybc #skincaretips #fortlangley",
+        "voiceover": "Hi, I am the Wax Whisperer. I am your local waxing specialist here in Langley, and my goal is to make sure you always feel completely at ease. Let us get you smooth.",
+        "ai_text": true,
+        "palette": "champagne",
+        "layout": "luxe"
+      },
+      "seed": 109054,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-3d57afa15c4e.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "champagne",
+          "scene": "room"
+        },
+        "palette": "champagne",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-3d57afa15c4e.png"
+        ]
+      },
+      "created": "2026-12-11T01:15:23.258272-07:00",
+      "files": [
+        "queue/20261221-1830-hi-im/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -721,7 +872,8 @@
     "fun-hair-today",
     "room-tour",
     "first-48-hours",
-    "does-brazilian-hurt"
+    "does-brazilian-hurt",
+    "hi-im"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-09T15:31:36.129710-07:00",
@@ -749,7 +901,12 @@
     "<CAEDGXJy0uzZ7TbkaCmkaJUUWP=u_m8tFTguf-fn9=TdB3C76Tg@mail.gmail.com>",
     "<CAEDGXJycSr-dVw7THYTqNQv-r8habK8dJapEOPh6EP_RuJDOPA@mail.gmail.com>",
     "<CAJnB3b+kK2CtWqogQbMTWpVDEPhSk9A4caWQ1xmHJMht+hmBPg@mail.gmail.com>",
-    "<CAEDGXJzHWpqQYfGzrXcwMB3R9FraUOkg2a7eY9a-62xeuAVozw@mail.gmail.com>"
+    "<CAEDGXJzHWpqQYfGzrXcwMB3R9FraUOkg2a7eY9a-62xeuAVozw@mail.gmail.com>",
+    "<CAJnB3bJhovEo1_gX8N5U0AdurnPgnwowxbo-XOHT04QGb5GV8Q@mail.gmail.com>",
+    "<CAJnB3bLUwA29650AqK4m4F8Lg7z20U-PsOicZmbvM1CsgvAg=g@mail.gmail.com>",
+    "<CAJnB3bL84pim7OxE35WNBuCa3uDXFa2z5WcnfajSPBCBQur-0Q@mail.gmail.com>",
+    "<CAJnB3bK1Og2CF_oiN1fgYJPiBikSyrf9cJrRSrO_ROp-GGNtqA@mail.gmail.com>",
+    "<CAJnB3bKtEAuOWt6fXXUBgpcYn_YxNvkgStFv5v717o9qWj49eQ@mail.gmail.com>"
   ],
   "style_hist": [
     {
@@ -775,6 +932,10 @@
     {
       "palette": "noir",
       "scene": "leg"
+    },
+    {
+      "palette": "champagne",
+      "scene": "room"
     }
   ],
   "specials_done": [],
