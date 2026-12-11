@@ -1,0 +1,22 @@
+name: Face video test
+
+on:
+  workflow_dispatch:      # 3 test clips of her from the newest "FACE" email - emailed to you, nothing posted
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Make 3 clips of her and email them to you
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          APPROVER_EMAIL: ${{ secrets.APPROVER_EMAIL }}
+        run: python run.py face-video-test
