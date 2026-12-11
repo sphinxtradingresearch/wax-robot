@@ -339,6 +339,52 @@ def voice_sample():
     print("RESULT: emailed")
 
 
+FACE_TESTS = [
+    ("1 - welcome", "A warm, photorealistic vertical video. The woman greets a client at the door of her bright, "
+     "spotless waxing studio in Langley, smiling naturally and gesturing them inside. Gentle handheld camera."),
+    ("2 - at work", "A photorealistic vertical video. The woman, wearing black nitrile gloves, stands at a treatment "
+     "bed stirring a warm wax pot with a wooden spatula, then looks up at the camera and smiles."),
+    ("3 - relaxed", "A photorealistic vertical video. The woman sits on a soft cream sofa in her cozy studio lounge "
+     "with candles and plants, laughs naturally and gives a small wave to the camera."),
+]
+
+
+def face_video_test():
+    """Makes 3 short test clips that look like her (Gemini Omni Flash, ~8 s, 9:16, 720p, about $1 each)
+    from the photos in the newest 'FACE' email, and emails them to you only. Nothing is posted."""
+    import traceback
+    from waxbot import channel, facevideo
+    cfg = load_config()
+    c = channel.get(cfg)
+    if getattr(c, "user", None):
+        c.to = c.user
+    out_dir = ROOT / "preview"
+    clips, notes = [], []
+    try:
+        photos = facevideo.face_photos()
+        print(f"Using {len(photos)} reference photos")
+    except Exception as e:  # noqa: BLE001
+        c.send_text(f"Face video test: {e}", subject="[WW] Face video test: problem")
+        sys.exit(1)
+    for name, prompt in FACE_TESTS:
+        full = (prompt + " About 8 seconds long. Natural skin and realistic hands. No dialogue, no text on screen, "
+                "soft ambient room sound only.")
+        try:
+            clips.append(facevideo.make_clip(full, photos, out_dir / f"Face test {name}.mp4"))
+            notes.append(f"  {name}: made")
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            notes.append(f"  {name}: FAILED - {str(e)[:300]}")
+    body = (f"{len(clips)} of {len(FACE_TESTS)} test clips made from {len(photos)} photos "
+            f"(Gemini Omni Flash, 720p vertical).\n\n" + "\n".join(notes) +
+            "\n\nNothing was posted. If they look like her, the robot can make clips like these for Reels "
+            "(with the 'AI info' label).\n- Your Wax Whisperer robot")
+    c._send("[WW] Face video test - " + ("clips attached" if clips else "problem"), body, clips)
+    print(body)
+    if not clips:
+        sys.exit(1)
+
+
 def needs_voice():
     """Prints 'true' when this run will make a new Reel that should get her cloned voice,
     so the workflow only installs the (large) voice cloner when it is actually needed."""
@@ -361,4 +407,4 @@ def needs_voice():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
     {"tick": robot.tick, "publish-staged": robot.publish_staged, "sample": sample, "chatid": chatid,
-     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "preview-styles": preview_styles, "voice-sample": voice_sample, "needs-voice": needs_voice}[cmd]()
+     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "preview-styles": preview_styles, "voice-sample": voice_sample, "face-video-test": face_video_test, "needs-voice": needs_voice}[cmd]()
