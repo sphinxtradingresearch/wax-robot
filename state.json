@@ -45,6 +45,11 @@
       "post": "20261220-1930-does-brazilian-hurt",
       "action": "a",
       "at": "2026-12-11T01:15:08.041793-07:00"
+    },
+    {
+      "post": "20261217-0900-first-48-hours-v1",
+      "action": "s",
+      "at": "2026-12-11T08:52:40.341105-07:00"
     }
   ],
   "mode": "approval",
@@ -782,7 +787,7 @@
         "layout": "luxe"
       },
       "seed": 113638,
-      "status": "pending",
+      "status": "skipped",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -805,7 +810,8 @@
       "note": "Where is the guide?",
       "files": [
         "queue/20261217-0900-first-48-hours-v1/01.jpg"
-      ]
+      ],
+      "_counted": true
     },
     {
       "id": "20261221-1830-hi-im",
@@ -906,7 +912,8 @@
     "<CAJnB3bLUwA29650AqK4m4F8Lg7z20U-PsOicZmbvM1CsgvAg=g@mail.gmail.com>",
     "<CAJnB3bL84pim7OxE35WNBuCa3uDXFa2z5WcnfajSPBCBQur-0Q@mail.gmail.com>",
     "<CAJnB3bK1Og2CF_oiN1fgYJPiBikSyrf9cJrRSrO_ROp-GGNtqA@mail.gmail.com>",
-    "<CAJnB3bKtEAuOWt6fXXUBgpcYn_YxNvkgStFv5v717o9qWj49eQ@mail.gmail.com>"
+    "<CAJnB3bKtEAuOWt6fXXUBgpcYn_YxNvkgStFv5v717o9qWj49eQ@mail.gmail.com>",
+    "<CAJnB3bLT3VDv5hnn=9v5uxjLKY1mDdEh6eZr4qqq3z0iwH6k7w@mail.gmail.com>"
   ],
   "style_hist": [
     {
