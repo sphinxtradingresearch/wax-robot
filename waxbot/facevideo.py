@@ -67,6 +67,44 @@ def face_photos(max_photos: int = 6, days: int = 120) -> list[bytes]:
                        "with the subject: FACE photos")
 
 
+CLEAN_PROMPT = ("Edit this photo: remove {what}. Keep EVERYTHING else exactly the same - her face, eyes, "
+                "skin, hair, expression, clothing, pose, lighting, background and framing. Only remove {what}, "
+                "filling in natural skin or fabric where it was.")
+
+
+def clean_photos(photos: list[bytes], what: str = "all necklaces and neck jewelry",
+                 model: str = "gemini-2.5-flash-image") -> list[bytes]:
+    """Removes jewelry (or anything else named) from her reference photos with Gemini's image editor.
+    About 4 cents a photo. Her originals in Gmail are never changed. Falls back to the original photo
+    if an edit fails."""
+    key = secret("GEMINI_API_KEY")
+    out = []
+    for p in photos:
+        body = {"contents": [{"parts": [
+                    {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(p).decode()}},
+                    {"text": CLEAN_PROMPT.format(what=what)}]}],
+                "generationConfig": {"responseModalities": ["IMAGE"]}}
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                              params={"key": key}, json=body, timeout=180)
+            r.raise_for_status()
+            img = None
+            for part in r.json()["candidates"][0]["content"]["parts"]:
+                data = part.get("inlineData") or part.get("inline_data")
+                if data:
+                    img = base64.b64decode(data["data"])
+            if not img:
+                raise RuntimeError("no image returned")
+            im = Image.open(io.BytesIO(img)).convert("RGB")
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=92)
+            out.append(buf.getvalue())
+        except Exception as e:  # noqa: BLE001
+            print("[clean photo] kept original:", str(e)[:200])
+            out.append(p)
+    return out
+
+
 def _find_video(obj):
     if isinstance(obj, dict):
         if obj.get("type") == "video" and (obj.get("data") or obj.get("uri")):
@@ -84,9 +122,12 @@ def _find_video(obj):
 
 
 def make_clip(prompt: str, photos: list[bytes], out: Path, aspect: str = "9:16",
-              resolution: str = "720p") -> Path:
-    """One clip of her from her reference photos. Returns the saved .mp4."""
+              resolution: str = "720p", avoid: str = "") -> Path:
+    """One clip of her from her reference photos. Returns the saved .mp4.
+    avoid: things she must NOT be wearing/showing, e.g. "necklaces or jewelry"."""
     key = secret("GEMINI_API_KEY")
+    if avoid:
+        prompt = f"{prompt} She is not wearing any {avoid} - her neck and wrists are bare."
     refs = " ".join(f"<IMAGE_REF_{i}>" for i in range(len(photos)))
     body = {
         "model": MODEL,
