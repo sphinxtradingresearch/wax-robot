@@ -133,7 +133,8 @@
       "files": [
         "queue/20261210-0900-idea-20261209153136-411/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261213-1930-first-wax-5-steps",
@@ -443,7 +444,8 @@
       "files": [
         "queue/20261210-0900-idea-20261209162737-949/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261210-0900-idea-20261209162737-949-v1",
@@ -528,7 +530,8 @@
       ],
       "ig_media_id": "18142596670728002",
       "published_at": "2026-12-10T12:54:05.458356-07:00",
-      "permalink": "https://www.instagram.com/p/Dgx85HADQm4/"
+      "permalink": "https://www.instagram.com/p/Dgx85HADQm4/",
+      "files_removed": true
     },
     {
       "id": "20261210-0900-idea-20261209162737-949-v2",
@@ -607,7 +610,8 @@
       "files": [
         "queue/20261210-0900-idea-20261209162737-949-v2/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261210-0900-idea-20261209162737-949-v3",
@@ -686,7 +690,8 @@
       "note": "Darken the font. Put The Wax Whisperer at the top",
       "files": [
         "queue/20261210-0900-idea-20261209162737-949-v3/01.jpg"
-      ]
+      ],
+      "files_removed": true
     },
     {
       "id": "20261220-1930-does-brazilian-hurt",
