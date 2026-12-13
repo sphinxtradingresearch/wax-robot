@@ -871,6 +871,54 @@
         "queue/20261221-1830-hi-im/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20261223-1200-fun-smooth-man",
+      "slot_index": 1,
+      "slot_time": "2026-12-23T12:00:00-07:00",
+      "slot_hhmm": "12:00",
+      "format": "image",
+      "idea_id": "fun-smooth-man",
+      "pillar": "fun",
+      "words": {
+        "kicker": "",
+        "h1": "Behind every smooth man is a waxer trying not to laugh... book in if you're brave enough.",
+        "h2": "",
+        "pairs": [],
+        "hook": "Behind every smooth man is a waxer trying not to laugh... book in if you're brave enough.",
+        "slides": [
+          "Behind every smooth man is a waxer trying not to laugh... book in if you're brave enough."
+        ],
+        "voiceover": "Behind every smooth man is a waxer trying not to laugh... book in if you're brave enough.",
+        "ai_text": false,
+        "caption": "Behind every smooth man is a waxer trying not to laugh... book in if you're brave enough. 😄\n\nSend this to the friend who still shaves.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #brazilianwax #browwax #waxingspecialist",
+        "palette": "cream",
+        "layout": "funny"
+      },
+      "seed": 630055,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-1347de8604d7.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "cartoon"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-1347de8604d7.png"
+        ]
+      },
+      "created": "2026-12-13T02:12:41.286719-07:00",
+      "files": [
+        "queue/20261223-1200-fun-smooth-man/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -879,7 +927,8 @@
     "room-tour",
     "first-48-hours",
     "does-brazilian-hurt",
-    "hi-im"
+    "hi-im",
+    "fun-smooth-man"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-09T15:31:36.129710-07:00",
