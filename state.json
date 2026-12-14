@@ -173,7 +173,7 @@
         "layout": "luxe"
       },
       "seed": 379238,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -196,7 +196,13 @@
         "queue/20261213-1930-first-wax-5-steps/01.jpg"
       ],
       "batch": "batch-202612100004",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261213-1930-first-wax-5-steps/01.jpg"
+      ],
+      "ig_media_id": "18053884067820942",
+      "published_at": "2026-12-13T21:00:05.573529-07:00",
+      "permalink": "https://www.instagram.com/p/Dg6i4-XjG4n/"
     },
     {
       "id": "20261214-1830-fun-hair-today",
