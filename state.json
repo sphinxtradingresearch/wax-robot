@@ -202,7 +202,8 @@
       ],
       "ig_media_id": "18053884067820942",
       "published_at": "2026-12-13T21:00:05.573529-07:00",
-      "permalink": "https://www.instagram.com/p/Dg6i4-XjG4n/"
+      "permalink": "https://www.instagram.com/p/Dg6i4-XjG4n/",
+      "stats": {}
     },
     {
       "id": "20261214-1830-fun-hair-today",
@@ -537,7 +538,8 @@
       "ig_media_id": "18142596670728002",
       "published_at": "2026-12-10T12:54:05.458356-07:00",
       "permalink": "https://www.instagram.com/p/Dgx85HADQm4/",
-      "files_removed": true
+      "files_removed": true,
+      "stats": {}
     },
     {
       "id": "20261210-0900-idea-20261209162737-949-v2",
@@ -1078,5 +1080,9 @@
       "20261217-0900-first-48-hours",
       "20261220-1930-does-brazilian-hurt"
     ]
-  }
+  },
+  "last_report": "2026-12-14T09:08:02.513313-07:00",
+  "followers_hist": [
+    301
+  ]
 }
