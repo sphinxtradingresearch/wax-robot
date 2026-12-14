@@ -930,6 +930,62 @@
         "queue/20261223-1200-fun-smooth-man/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20261224-0900-myth-thicker",
+      "slot_index": 2,
+      "slot_time": "2026-12-24T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "myth-thicker",
+      "pillar": "calm",
+      "words": {
+        "kicker": "Setting records straight",
+        "h1": "Thicker regrowth?",
+        "h2": "simply not true.",
+        "pairs": [
+          [
+            "Thicker regrowth?",
+            "simply not true."
+          ]
+        ],
+        "hook": "Thicker regrowth is simply not true.",
+        "slides": [
+          "False!",
+          "Waxing pulls hair from the root",
+          "Regrowth comes in with a soft, tapered tip",
+          "With regular waxing many clients see finer, patchier regrowth"
+        ],
+        "caption": "Let's bust this one for good. Waxing doesn't make hair thicker; it actually creates a much more refined experience over time.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #selfcare #bodywax #surreybc",
+        "voiceover": "Honestly, I hear this myth all the time. Waxing actually pulls hair straight from the root, so regrowth comes in with a nice soft tip. With regular visits, you will likely notice finer, patchier results.",
+        "ai_text": true,
+        "palette": "blush",
+        "layout": "luxe"
+      },
+      "seed": 936405,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-9003e74a861b.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "blush",
+          "scene": "smooth"
+        },
+        "palette": "blush",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-9003e74a861b.png"
+        ]
+      },
+      "created": "2026-12-14T01:58:30.837987-07:00",
+      "files": [
+        "queue/20261224-0900-myth-thicker/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -939,7 +995,8 @@
     "first-48-hours",
     "does-brazilian-hurt",
     "hi-im",
-    "fun-smooth-man"
+    "fun-smooth-man",
+    "myth-thicker"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-09T15:31:36.129710-07:00",
@@ -1003,6 +1060,10 @@
     {
       "palette": "champagne",
       "scene": "room"
+    },
+    {
+      "palette": "blush",
+      "scene": "smooth"
     }
   ],
   "specials_done": [],
