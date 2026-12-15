@@ -994,6 +994,79 @@
         "queue/20261224-0900-myth-thicker/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20261225-1000-holiday-christmas-2026-794",
+      "slot_index": -1,
+      "slot_time": "2026-12-25T10:00:00-07:00",
+      "slot_hhmm": "10:00",
+      "format": "image",
+      "idea_id": "holiday-christmas-2026",
+      "pillar": "offer",
+      "words": {
+        "kicker": "Season's greetings",
+        "h1": "Merry Christmas",
+        "h2": "Warmest wishes from our studio",
+        "pairs": [
+          [
+            "Wishing you",
+            "a Merry Christmas."
+          ]
+        ],
+        "hook": "Wishing you a Merry Christmas.",
+        "slides": [
+          "Merry Christmas from the studio to you."
+        ],
+        "caption": "Wishing all my wonderful clients a very Merry Christmas and a wonderful holiday season. Thank you for making this another great year at the studio.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #abbotsford #walnutgrove #fortlangley",
+        "voiceover": "I just wanted to drop in and wish you all a very Merry Christmas. I hope your day is filled with warmth, rest, and time with your favourite people.",
+        "ai_text": true,
+        "palette": "cream",
+        "layout": "greeting"
+      },
+      "seed": 912794,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-1d371bbe46ba.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "holiday"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-1d371bbe46ba.png"
+        ]
+      },
+      "created": "2026-12-15T01:23:11.411052-07:00",
+      "custom_idea": {
+        "id": "holiday-christmas-2026",
+        "pillar": "offer",
+        "custom": true,
+        "brief": "A short, warm Merry Christmas greeting from the studio to clients and followers. No offers, no prices.",
+        "hook": "A short, warm Merry Christmas greeting from the studio to clients and followers. No offers, no prices.",
+        "slides": [
+          "A short, warm Merry Christmas greeting from the studio to clients and followers. No offers, no prices."
+        ],
+        "caption": "Merry Christmas from all of us at The Wax Whisperer! Warmest wishes from our studio.",
+        "headline": [
+          "Merry Christmas",
+          "Warmest wishes from our studio"
+        ],
+        "scene": "A cozy holiday spa still life with pine branches, warm fairy lights, candles, a wrapped present and soft white towels.",
+        "photo_path": null,
+        "kicker": null,
+        "photo": null,
+        "layout": "greeting",
+        "palette": "cream"
+      },
+      "files": [
+        "queue/20261225-1000-holiday-christmas-2026-794/01.jpg"
+      ]
     }
   ],
   "used_ideas": [
@@ -1076,7 +1149,9 @@
       "scene": "smooth"
     }
   ],
-  "specials_done": [],
+  "specials_done": [
+    "holiday-christmas-2026"
+  ],
   "dated_ideas": [],
   "idea_queue": [],
   "batches": {
