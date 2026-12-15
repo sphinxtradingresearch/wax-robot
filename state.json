@@ -229,7 +229,7 @@
         "layout": "funny"
       },
       "seed": 591450,
-      "status": "approved",
+      "status": "staged",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -252,7 +252,10 @@
         "queue/20261214-1830-fun-hair-today/01.jpg"
       ],
       "batch": "batch-202612100004",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261214-1830-fun-hair-today/01.jpg"
+      ]
     },
     {
       "id": "20261216-1200-room-tour",
@@ -1033,7 +1036,8 @@
     "<CAJnB3bK1Og2CF_oiN1fgYJPiBikSyrf9cJrRSrO_ROp-GGNtqA@mail.gmail.com>",
     "<CAJnB3bKtEAuOWt6fXXUBgpcYn_YxNvkgStFv5v717o9qWj49eQ@mail.gmail.com>",
     "<CAJnB3bLT3VDv5hnn=9v5uxjLKY1mDdEh6eZr4qqq3z0iwH6k7w@mail.gmail.com>",
-    "<6b1fcf87.bf2cc4d9.173c4.b87a@mx.google.com>"
+    "<6b1fcf87.bf2cc4d9.173c4.b87a@mx.google.com>",
+    "<6b2084b5.6bc3de1b.2f2e77.cb92@mx.google.com>"
   ],
   "style_hist": [
     {
