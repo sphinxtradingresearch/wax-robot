@@ -229,7 +229,7 @@
         "layout": "funny"
       },
       "seed": 591450,
-      "status": "staged",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -255,7 +255,10 @@
       "_counted": true,
       "site_files": [
         "20261214-1830-fun-hair-today/01.jpg"
-      ]
+      ],
+      "ig_media_id": "18013256687785857",
+      "published_at": "2026-12-14T21:00:49.761988-07:00",
+      "permalink": "https://www.instagram.com/p/Dg9HxI2jYrn/"
     },
     {
       "id": "20261216-1200-room-tour",
