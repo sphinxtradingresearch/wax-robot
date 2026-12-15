@@ -1,5 +1,5 @@
 {
-  "approved_count": 5,
+  "approved_count": 6,
   "decisions": [
     {
       "post": "20261210-0900-idea-20261209153136-411",
@@ -50,6 +50,11 @@
       "post": "20261217-0900-first-48-hours-v1",
       "action": "s",
       "at": "2026-12-11T08:52:40.341105-07:00"
+    },
+    {
+      "post": "20261225-1000-holiday-christmas-2026-794",
+      "action": "a",
+      "at": "2026-12-15T15:38:42.223864-07:00"
     }
   ],
   "mode": "approval",
@@ -1024,7 +1029,7 @@
         "layout": "greeting"
       },
       "seed": 912794,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1066,7 +1071,8 @@
       },
       "files": [
         "queue/20261225-1000-holiday-christmas-2026-794/01.jpg"
-      ]
+      ],
+      "_counted": true
     }
   ],
   "used_ideas": [
@@ -1113,7 +1119,8 @@
     "<CAJnB3bKtEAuOWt6fXXUBgpcYn_YxNvkgStFv5v717o9qWj49eQ@mail.gmail.com>",
     "<CAJnB3bLT3VDv5hnn=9v5uxjLKY1mDdEh6eZr4qqq3z0iwH6k7w@mail.gmail.com>",
     "<6b1fcf87.bf2cc4d9.173c4.b87a@mx.google.com>",
-    "<6b2084b5.6bc3de1b.2f2e77.cb92@mx.google.com>"
+    "<6b2084b5.6bc3de1b.2f2e77.cb92@mx.google.com>",
+    "<CAJnB3bJZWLVFWmzjKQ0c2WxrOscCNPmXFw8bsbgCyzAXVo0jxQ@mail.gmail.com>"
   ],
   "style_hist": [
     {
