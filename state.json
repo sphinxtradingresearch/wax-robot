@@ -1080,6 +1080,65 @@
         "queue/20261225-1000-holiday-christmas-2026-794/01.jpg"
       ],
       "_counted": true
+    },
+    {
+      "id": "20261227-1930-room-tour",
+      "slot_index": 3,
+      "slot_time": "2026-12-27T19:30:00-07:00",
+      "slot_hhmm": "19:30",
+      "format": "image",
+      "idea_id": "room-tour",
+      "pillar": "results",
+      "words": {
+        "kicker": "the studio standard",
+        "h1": "Where hygiene",
+        "h2": "is never optional.",
+        "pairs": [
+          [
+            "Clean, private",
+            "and warm"
+          ],
+          [
+            "Fresh linens",
+            "every single client"
+          ]
+        ],
+        "hook": "Where hygiene is never optional.",
+        "slides": [
+          "Clean, private, warm",
+          "Fresh linens every client",
+          "Single-use applicators - no double dipping"
+        ],
+        "caption": "Spotless, private and professional - hygiene is never optional here. You will always receive a comfortable, professional experience from start to finish. Come try us out, what have you got to lose? Hair?™\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #selfcare #browshaping #browwax",
+        "voiceover": "Step inside my Langley studio where everything is spotless, private, and warm. I use fresh linens for every single client, and single-use applicators mean zero double dipping. It is all about a clean, comfortable, professional experience.",
+        "ai_text": true,
+        "palette": "mocha",
+        "layout": "luxe"
+      },
+      "seed": 106552,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-1972c4d21694.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "mocha",
+          "scene": "room"
+        },
+        "palette": "mocha",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-1972c4d21694.png"
+        ]
+      },
+      "created": "2026-12-17T00:24:03.114258-07:00",
+      "files": [
+        "queue/20261227-1930-room-tour/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1090,7 +1149,8 @@
     "does-brazilian-hurt",
     "hi-im",
     "fun-smooth-man",
-    "myth-thicker"
+    "myth-thicker",
+    "room-tour"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-16T15:51:51.040193-07:00",
@@ -1162,6 +1222,10 @@
     {
       "palette": "blush",
       "scene": "smooth"
+    },
+    {
+      "palette": "mocha",
+      "scene": "room"
     }
   ],
   "specials_done": [
