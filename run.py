@@ -315,7 +315,11 @@ def voice_sample():
         rc = cfg.get("reels", {})
         kind = rc.get("voice_model", "turbo")
         tries = [(kind, rc.get("voice_variety", 0.7), rc.get("voice_room", 0.15))]
-        for k in [kind, "classic" if kind == "turbo" else "turbo"]:          # yours first, then the other
+        if voice.eleven_ready():
+            mp3 = voice.eleven_voice(" ".join(VOICE_LINES), out_dir / "Her voice - ElevenLabs.mp3")
+            files.append(mp3)
+        kinds = [] if voice.eleven_ready() else [kind, "classic" if kind == "turbo" else "turbo"]
+        for k in kinds:          # yours first, then the other
             mp3 = out_dir / f"Her AI voice - {k}.mp3"
             wav = voice.cloned_voice(" ".join(VOICE_LINES), out_dir / f"sample-{k}.wav", model_kind=k)
             if not wav:
@@ -355,39 +359,53 @@ FACE_TESTS = [
 WELCOME_LINE = "Hi, it's so good to see you again!"
 
 
-def _speech_start(clip: Path) -> float:
-    """Seconds into the clip where the AI voice starts talking (first sound after silence)."""
+def _speech_span(clip: Path) -> tuple[float, float]:
+    """(start, end) seconds of the AI voice in the clip: the longest stretch of sound
+    (door clicks and footsteps are short, the spoken line is the longest)."""
     import re
     import subprocess
     r = subprocess.run(["ffmpeg", "-i", str(clip), "-af", "silencedetect=noise=-32dB:d=0.25", "-f", "null", "-"],
                        capture_output=True, text=True)
-    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    dur = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
+    total = int(dur[1]) * 3600 + int(dur[2]) * 60 + float(dur[3]) if dur else 8.0
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
-    if starts and starts[0] > 0.2:          # sound from the very beginning
-        return 0.0
-    return ends[0] if ends else 0.5
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    sounds, pos = [], 0.0                       # sound = between the end of one silence and the next start
+    for st, en in zip(starts, ends + [total] * (len(starts) - len(ends))):
+        if st - pos > 0.05:
+            sounds.append((pos, st))
+        pos = en
+    if total - pos > 0.05:
+        sounds.append((pos, total))
+    if not sounds:
+        return 0.5, 3.0
+    return max(sounds, key=lambda x: x[1] - x[0])
 
 
 def her_voice_on_clip(clip: Path, out_dir: Path) -> list[Path]:
-    """Her Chatterbox voice saying WELCOME_LINE, laid onto the welcome clip where the AI voice
+    """Her voice (ElevenLabs if set up, otherwise Chatterbox) saying WELCOME_LINE, laid onto the welcome clip where the AI voice
     started talking (the AI voice is removed). Returns [video with her voice, her line as mp3].
     The lips were drawn for the AI voice saying the same words, so they line up roughly, not perfectly -
     a lip-sync tool (HeyGen, or later an automatic one) fixes that using the mp3."""
     import subprocess
     from waxbot import voice
-    if not voice.reference():
-        raise RuntimeError("no voice/reference recording on GitHub")
-    wav = voice.cloned_voice(WELCOME_LINE, out_dir / "her-line.wav")
+    if voice.eleven_ready():
+        wav = voice.eleven_voice(WELCOME_LINE, out_dir / "her-line.wav")
+    else:
+        wav = voice.cloned_voice(WELCOME_LINE, out_dir / "her-line.wav")
     if not wav:
-        raise RuntimeError("Chatterbox is not installed (the install step failed)")
+        raise RuntimeError("no voice available (ElevenLabs secrets missing and Chatterbox not installed)")
     mp3 = out_dir / "Her voice - welcome line.mp3"
     subprocess.run(["ffmpeg", "-y", "-i", str(wav), "-b:a", "160k", str(mp3)], check=True, capture_output=True)
-    at = _speech_start(clip)
+    at, end = _speech_span(clip)
     ms = int(at * 1000)
     out = out_dir / "Face test 1 - welcome - with her voice.mp4"
+    # keep the room sounds (door, footsteps), mute only the AI voice, lay her line where it was
     subprocess.run(["ffmpeg", "-y", "-i", str(clip), "-i", str(wav), "-filter_complex",
-                    f"[1:a]adelay={ms}|{ms},apad[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy",
-                    "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)], check=True, capture_output=True)
+                    f"[0:a]volume=enable='between(t,{max(at - 0.12, 0):.2f},{end + 0.12:.2f})':volume=0[bg];"
+                    f"[1:a]adelay={ms}|{ms},volume=1.8[v];[bg][v]amix=inputs=2:duration=first:normalize=0[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", str(out)],
+                   check=True, capture_output=True)
     print(f"Her voice placed at {at:.2f}s")
     return [out, mp3]
 
@@ -453,6 +471,56 @@ def face_video_test():
         sys.exit(1)
 
 
+DEFAULT_TALK_SCRIPT = ("Hi, it's so good to see you again! Let's talk about ingrown hairs after waxing. "
+                       "Two to three days after your wax, exfoliate gently and wear loose clothing. "
+                       "Questions? Book your next visit with the link in my bio.")
+
+
+def talk_video_test():
+    """A talking video from a script (Actions -> Talk video test): her face in spa scenes (Gemini Omni),
+    her ElevenLabs voice, brand on top and captions. Two versions to compare. Emailed to you only."""
+    import traceback
+    from waxbot import channel, facevideo, talkvideo, voice
+    cfg = load_config()
+    fv = cfg.get("face_video", {}) or {}
+    c = channel.get(cfg)
+    if getattr(c, "user", None):
+        c.to = c.user
+    script = os.environ.get("TALK_SCRIPT", "").strip() or DEFAULT_TALK_SCRIPT
+    scenes = int(os.environ.get("TALK_SCENES", "") or 4)
+    if not voice.eleven_ready():
+        c.send_text("Talk video test: the ElevenLabs secrets (ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID) are missing.",
+                    subject="[WW] Talk video test: problem")
+        sys.exit(1)
+    try:
+        photos = facevideo.face_photos()
+        refs = facevideo.clean_photos(photos) if fv.get("clean_photos", True) else photos
+    except Exception as e:  # noqa: BLE001
+        c.send_text(f"Talk video test: {e}", subject="[WW] Talk video test: problem")
+        sys.exit(1)
+    try:
+        res = talkvideo.make_talk_video(script, refs, ROOT / "preview" / "talk", max_scenes=scenes)
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        c.send_text(f"Talk video test failed: {str(e)[:500]}", subject="[WW] Talk video test: problem")
+        sys.exit(1)
+    files = [f for f in (res["A"], res["B"]) if f]
+    if not files:
+        files = res["raw"]
+    secs = sum(talkvideo.duration(f) for f in res["raw"])
+    body = ("Your script, split into scenes:\n" + "\n".join(f"  {i + 1}. {l}" for i, l in enumerate(res["lines"])) +
+            "\n\nTwo versions to compare:\n"
+            "  A - voice changer: ElevenLabs turned the AI voice into hers (same timing, so lips should match best)\n"
+            "  B - same script: ElevenLabs read your script in her voice, laid where the AI voice spoke\n" +
+            ("\nNotes:\n" + "\n".join("  " + n for n in res["notes"]) if res["notes"] else "") +
+            f"\n\nAbout {secs:.0f} seconds of Gemini video (~${secs * 0.10:.2f}). Nothing was posted.\n"
+            "- Your Wax Whisperer robot")
+    c._send("[WW] Talk video test - " + ("videos attached" if res["A"] or res["B"] else "problem"), body, files)
+    print(body)
+    if not (res["A"] or res["B"]):
+        sys.exit(1)
+
+
 def needs_voice():
     """Prints 'true' when this run will make a new Reel that should get her cloned voice,
     so the workflow only installs the (large) voice cloner when it is actually needed."""
@@ -475,4 +543,4 @@ def needs_voice():
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "tick"
     {"tick": robot.tick, "publish-staged": robot.publish_staged, "sample": sample, "chatid": chatid,
-     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "preview-styles": preview_styles, "voice-sample": voice_sample, "face-video-test": face_video_test, "needs-voice": needs_voice}[cmd]()
+     "check": check, "test-approval": test_approval, "test-idea": test_idea, "post-now": post_now, "preview-styles": preview_styles, "voice-sample": voice_sample, "face-video-test": face_video_test, "talk-video-test": talk_video_test, "needs-voice": needs_voice}[cmd]()
