@@ -105,6 +105,18 @@ def clean_photos(photos: list[bytes], what: str = "all necklaces and neck jewelr
     return out
 
 
+def _models() -> list[str]:
+    """Model names to try, in order: config face_video.model (if set), then the current and next versions,
+    so the robot keeps working when Google retires one."""
+    from .config import load_config
+    want = str((load_config().get("face_video", {}) or {}).get("model", "") or "").strip()
+    names = [want] if want else []
+    for m in (MODEL, "gemini-omni-1.2-flash", "gemini-omni-flash"):
+        if m not in names:
+            names.append(m)
+    return names
+
+
 def _find_video(obj):
     if isinstance(obj, dict):
         if obj.get("type") == "video" and (obj.get("data") or obj.get("uri")):
@@ -138,8 +150,16 @@ def make_clip(prompt: str, photos: list[bytes], out: Path, aspect: str = "9:16",
         "generation_config": {"video_config": {"task": "reference_to_video"}},
         "response_format": {"type": "video", "aspect_ratio": aspect, "resolution": resolution},
     }
-    r = requests.post(URL, headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                      data=json.dumps(body), timeout=600)
+    r = None
+    for model in _models():                       # newest name we know of that Google accepts
+        body["model"] = model
+        r = requests.post(URL, headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                          data=json.dumps(body), timeout=600)
+        gone = r.status_code == 404 or (r.status_code == 400 and "model" in r.text.lower()
+                                        and ("not found" in r.text.lower() or "not supported" in r.text.lower()))
+        if not gone:
+            break
+        print(f"[omni] {model} not available, trying the next name")
     if r.status_code >= 400:
         raise RuntimeError(f"Gemini Omni error {r.status_code}: {r.text[:500]}")
     vid = _find_video(r.json())

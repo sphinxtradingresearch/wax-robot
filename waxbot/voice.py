@@ -9,6 +9,9 @@ reels.voiceover in config.yaml:
             (a few minutes on GitHub's computers, still free). reels.voiceover_share sets how many
             Reels get her voice. Every clip it makes carries an inaudible watermark, and the post
             gets Instagram's "AI info" label.
+  "elevenlabs" - her voice cloned in ElevenLabs (closest to her; Starter plan ~$6/month).
+            Needs GitHub secrets ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID. Nothing to install.
+            Settings in config.yaml -> reels: eleven_model, eleven_stability, eleven_similarity, eleven_speed.
 """
 from pathlib import Path
 
@@ -44,7 +47,44 @@ def reference() -> Path | None:
     return None
 
 
+def eleven_ready() -> bool:
+    import os
+    return bool(os.environ.get("ELEVENLABS_API_KEY", "").strip() and os.environ.get("ELEVENLABS_VOICE_ID", "").strip())
+
+
+def eleven_voice(text: str, out: Path) -> Path | None:
+    """Her ElevenLabs voice. Returns a .wav (same as Chatterbox) so the rest of the robot is unchanged."""
+    import os
+    import re
+    import subprocess
+    import requests
+    from .config import load_config
+    if not eleven_ready():
+        return None
+    rc = load_config().get("reels", {})
+    text = re.sub(r"\[chuckle\]", "[chuckles]", text)          # ElevenLabs' spelling of the tag
+    body = {"text": text.strip(), "model_id": rc.get("eleven_model", "eleven_v4"),
+            "voice_settings": {"stability": float(rc.get("eleven_stability", 0.55)),
+                               "similarity_boost": float(rc.get("eleven_similarity", 0.8)),
+                               "speed": float(rc.get("eleven_speed", 1.0)),
+                               "use_speaker_boost": True}}
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{os.environ['ELEVENLABS_VOICE_ID'].strip()}"
+    r = requests.post(url, params={"output_format": "mp3_44100_128"}, json=body, timeout=120,
+                      headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip(), "accept": "audio/mpeg"})
+    if r.status_code != 200:
+        raise RuntimeError(f"ElevenLabs said {r.status_code}: {r.text[:300]}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    mp3 = out.with_suffix(".mp3")
+    mp3.write_bytes(r.content)
+    if out.suffix.lower() == ".mp3":
+        return mp3
+    subprocess.run(["ffmpeg", "-y", "-i", str(mp3), "-ar", "44100", str(out)], check=True, capture_output=True)
+    return out
+
+
 def clone_available() -> bool:
+    if eleven_ready():
+        return True
     if not reference():
         return False
     import importlib.util
@@ -166,10 +206,13 @@ def voice_for(post: dict, idea: dict, words: dict, cfg: dict, workdir: Path) -> 
     mode = str(cfg["reels"].get("voiceover", "off")).lower()
     if mode == "files":
         return recorded_file(idea["id"]), False
-    if mode == "clone" and post.get("voice") == "clone":
+    if mode in ("clone", "elevenlabs") and post.get("voice") == "clone":
         out = GENERATED / f"{post['id']}.wav"
         if out.exists():
             return out, True
+        if mode == "elevenlabs" or eleven_ready():
+            f = eleven_voice(words.get("voiceover") or f"{words.get('h1', '')} {words.get('h2', '')}", out)
+            return f, f is not None
         f = cloned_voice(words.get("voiceover") or f"{words.get('h1', '')} {words.get('h2', '')}", out)
         return f, f is not None
     return None, False

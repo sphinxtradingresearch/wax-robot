@@ -189,7 +189,7 @@ def make_post(cfg, state, idx: int, dt: datetime, fmt: str, avoid: set[str] = fr
     }
     post["words"]["palette"] = post["media"].get("palette", "cream")
     post["words"]["layout"] = idea.get("layout", "luxe")
-    if fmt == "reel" and str(cfg["reels"].get("voiceover", "off")).lower() == "clone" \
+    if fmt == "reel" and str(cfg["reels"].get("voiceover", "off")).lower() in ("clone", "elevenlabs") \
             and not post["media"].get("clip_has_voice") and voice.clone_available() \
             and random.Random(seed).random() < float(cfg["reels"].get("voiceover_share", 0.5)):
         post["voice"] = "clone"
