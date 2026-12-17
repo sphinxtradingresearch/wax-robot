@@ -30,6 +30,8 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,12 +55,22 @@ jobs:
 
       - name: Put due posts on GitHub Pages
         if: steps.due.outputs.yes == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
       - name: Deploy GitHub Pages
+        id: deploy1
         if: steps.due.outputs.yes == 'true'
+        continue-on-error: true   # GitHub sometimes hiccups - try again below
+        uses: actions/deploy-pages@v4
+
+      - name: Wait a moment before retrying
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy GitHub Pages (retry)
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Post to Instagram
