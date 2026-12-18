@@ -902,7 +902,7 @@
       "files": [
         "queue/20261221-1830-hi-im/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612180026"
     },
     {
       "id": "20261223-1200-fun-smooth-man",
@@ -950,7 +950,7 @@
       "files": [
         "queue/20261223-1200-fun-smooth-man/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612180026"
     },
     {
       "id": "20261224-0900-myth-thicker",
@@ -1006,7 +1006,7 @@
       "files": [
         "queue/20261224-0900-myth-thicker/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612180026"
     },
     {
       "id": "20261225-1000-holiday-christmas-2026-794",
@@ -1139,7 +1139,66 @@
       "files": [
         "queue/20261227-1930-room-tour/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612180026"
+    },
+    {
+      "id": "20261228-1830-ingrown-fixes",
+      "slot_index": 0,
+      "slot_time": "2026-12-28T18:30:00-07:00",
+      "slot_hhmm": "18:30",
+      "format": "image",
+      "idea_id": "ingrown-fixes",
+      "pillar": "aftercare",
+      "words": {
+        "kicker": "smooth maintenance",
+        "h1": "Fewer ingrowns,",
+        "h2": "better results.",
+        "pairs": [
+          [
+            "Exfoliate gently",
+            "two to three times"
+          ],
+          [
+            "Moisturize daily",
+            "for soft skin"
+          ]
+        ],
+        "hook": "Fewer ingrowns, better results.",
+        "slides": [
+          "Exfoliate gently 2-3 times a week, starting 2 days after.",
+          "Moisturize every day.",
+          "Stay on a 4-6 week waxing schedule."
+        ],
+        "caption": "Frustrated by ingrown hairs after your treatment? Here is how to keep your skin clear and comfortable between visits. Exfoliate gently two to three times a week starting two days after, moisturize daily, and maintain a consistent four to six week waxing schedule. Come try us out, what have you got to lose? Hair?™\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bcbeauty #bodywax #waxingsalon",
+        "voiceover": "Nobody has time for ingrown hairs, so let's keep your skin clear. Exfoliate gently a few times a week starting two days after, moisturize daily, and stick to a four to six week schedule. It really is that simple.",
+        "ai_text": true,
+        "palette": "lavender",
+        "layout": "luxe"
+      },
+      "seed": 830081,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-43ee77a02342.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "lavender",
+          "scene": "lotion"
+        },
+        "palette": "lavender",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-43ee77a02342.png"
+        ]
+      },
+      "created": "2026-12-18T00:27:01.568295-07:00",
+      "files": [
+        "queue/20261228-1830-ingrown-fixes/01.jpg"
+      ],
+      "batch": "batch-202612180026"
     }
   ],
   "used_ideas": [
@@ -1151,7 +1210,8 @@
     "hi-im",
     "fun-smooth-man",
     "myth-thicker",
-    "room-tour"
+    "room-tour",
+    "ingrown-fixes"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-16T15:51:51.040193-07:00",
@@ -1227,6 +1287,10 @@
     {
       "palette": "mocha",
       "scene": "room"
+    },
+    {
+      "palette": "lavender",
+      "scene": "lotion"
     }
   ],
   "specials_done": [
@@ -1241,6 +1305,13 @@
       "20261216-1200-room-tour",
       "20261217-0900-first-48-hours",
       "20261220-1930-does-brazilian-hurt"
+    ],
+    "batch-202612180026": [
+      "20261221-1830-hi-im",
+      "20261223-1200-fun-smooth-man",
+      "20261224-0900-myth-thicker",
+      "20261227-1930-room-tour",
+      "20261228-1830-ingrown-fixes"
     ]
   },
   "last_report": "2026-12-14T09:08:02.513313-07:00",
