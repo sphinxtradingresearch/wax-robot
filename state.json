@@ -1,5 +1,5 @@
 {
-  "approved_count": 6,
+  "approved_count": 10,
   "decisions": [
     {
       "post": "20261210-0900-idea-20261209153136-411",
@@ -55,6 +55,31 @@
       "post": "20261225-1000-holiday-christmas-2026-794",
       "action": "a",
       "at": "2026-12-15T15:38:42.223864-07:00"
+    },
+    {
+      "post": "20261221-1830-hi-im",
+      "action": "a",
+      "at": "2026-12-18T09:54:56.363337-07:00"
+    },
+    {
+      "post": "20261223-1200-fun-smooth-man",
+      "action": "a",
+      "at": "2026-12-18T09:54:56.363337-07:00"
+    },
+    {
+      "post": "20261224-0900-myth-thicker",
+      "action": "a",
+      "at": "2026-12-18T09:54:56.363337-07:00"
+    },
+    {
+      "post": "20261227-1930-room-tour",
+      "action": "a",
+      "at": "2026-12-18T09:54:56.363337-07:00"
+    },
+    {
+      "post": "20261228-1830-ingrown-fixes",
+      "action": "r",
+      "at": "2026-12-18T09:54:56.363337-07:00"
     }
   ],
   "mode": "approval",
@@ -880,7 +905,7 @@
         "layout": "luxe"
       },
       "seed": 109054,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -902,7 +927,8 @@
       "files": [
         "queue/20261221-1830-hi-im/01.jpg"
       ],
-      "batch": "batch-202612180026"
+      "batch": "batch-202612180026",
+      "_counted": true
     },
     {
       "id": "20261223-1200-fun-smooth-man",
@@ -928,7 +954,7 @@
         "layout": "funny"
       },
       "seed": 630055,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -950,7 +976,8 @@
       "files": [
         "queue/20261223-1200-fun-smooth-man/01.jpg"
       ],
-      "batch": "batch-202612180026"
+      "batch": "batch-202612180026",
+      "_counted": true
     },
     {
       "id": "20261224-0900-myth-thicker",
@@ -984,7 +1011,7 @@
         "layout": "luxe"
       },
       "seed": 936405,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1006,7 +1033,8 @@
       "files": [
         "queue/20261224-0900-myth-thicker/01.jpg"
       ],
-      "batch": "batch-202612180026"
+      "batch": "batch-202612180026",
+      "_counted": true
     },
     {
       "id": "20261225-1000-holiday-christmas-2026-794",
@@ -1117,7 +1145,7 @@
         "layout": "luxe"
       },
       "seed": 106552,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1139,7 +1167,8 @@
       "files": [
         "queue/20261227-1930-room-tour/01.jpg"
       ],
-      "batch": "batch-202612180026"
+      "batch": "batch-202612180026",
+      "_counted": true
     },
     {
       "id": "20261228-1830-ingrown-fixes",
@@ -1176,7 +1205,7 @@
         "layout": "luxe"
       },
       "seed": 830081,
-      "status": "pending",
+      "status": "replaced",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1198,7 +1227,68 @@
       "files": [
         "queue/20261228-1830-ingrown-fixes/01.jpg"
       ],
-      "batch": "batch-202612180026"
+      "batch": "batch-202612180026",
+      "_counted": true
+    },
+    {
+      "id": "20261228-1830-ingrown-fixes-v1",
+      "slot_index": 0,
+      "slot_time": "2026-12-28T18:30:00-07:00",
+      "slot_hhmm": "18:30",
+      "format": "image",
+      "idea_id": "ingrown-fixes",
+      "pillar": "aftercare",
+      "words": {
+        "kicker": "smooth maintenance",
+        "h1": "Fewer ingrowns,",
+        "h2": "better results.",
+        "pairs": [
+          [
+            "Exfoliate gently",
+            "two to three times"
+          ],
+          [
+            "Moisturize daily",
+            "for soft skin"
+          ]
+        ],
+        "hook": "Fewer ingrowns, better results.",
+        "slides": [
+          "Exfoliate gently 2-3 times a week, starting 2 days after.",
+          "Moisturize every day.",
+          "Stay on a 4-6 week waxing schedule."
+        ],
+        "caption": "Frustrated by ingrown hairs after your treatment? Here is how to keep your skin clear and comfortable between visits. Exfoliate gently two to three times a week starting two days after, moisturize daily, and maintain a consistent four to six week waxing schedule.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bcbeauty #bodywax #waxingsalon",
+        "voiceover": "Nobody has time for ingrown hairs, so let's keep your skin clear. Exfoliate gently a few times a week starting two days after, moisturize daily, and stick to a four to six week schedule. It really is that simple.",
+        "ai_text": true,
+        "palette": "lavender",
+        "layout": "luxe"
+      },
+      "seed": 830081,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-43ee77a02342.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "lavender",
+          "scene": "lotion"
+        },
+        "palette": "lavender",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-43ee77a02342.png"
+        ]
+      },
+      "created": "2026-12-18T00:27:01.568295-07:00",
+      "revised_from": "20261228-1830-ingrown-fixes",
+      "note": "In the caption change to avoid ingrown hairs, it's recommended to exfoliate the day after for two consecutive weeks until the hair comes out the follicle. The rest is fine",
+      "files": [
+        "queue/20261228-1830-ingrown-fixes-v1/01.jpg"
+      ]
     }
   ],
   "used_ideas": [
@@ -1249,7 +1339,12 @@
     "<6b1fcf87.bf2cc4d9.173c4.b87a@mx.google.com>",
     "<6b2084b5.6bc3de1b.2f2e77.cb92@mx.google.com>",
     "<CAJnB3bJZWLVFWmzjKQ0c2WxrOscCNPmXFw8bsbgCyzAXVo0jxQ@mail.gmail.com>",
-    "<CAEDGXJz1cRP5heh2Xto2iNb4kA=YwgDAOFdK5gKw74oxZZD+xg@mail.gmail.com>"
+    "<CAEDGXJz1cRP5heh2Xto2iNb4kA=YwgDAOFdK5gKw74oxZZD+xg@mail.gmail.com>",
+    "<CAJnB3bL4UUjhj1_xfzo3=goZk+Vug1DKKTNVn085u1REzs_9ug@mail.gmail.com>",
+    "<CAJnB3b+OB+djrvrkXqQWLr=fj+gLxiuqRqSKL0og-d6-N-ftkw@mail.gmail.com>",
+    "<CAJnB3bL77htvj6iV2q_oNmaFMG0uAgBMtaxtv9FEU-nOYsF3Wg@mail.gmail.com>",
+    "<CAJnB3b+923wYY+GqDj5RnOHS+AQO2gOrg9oGirZCbfDjn_c+ew@mail.gmail.com>",
+    "<CAJnB3bLs74fN7wR9zgO=FdVuKZEZGwD0f22v297P4ESM7Of8tQ@mail.gmail.com>"
   ],
   "style_hist": [
     {
