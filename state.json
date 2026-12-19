@@ -1295,6 +1295,77 @@
         "queue/20261228-1830-ingrown-fixes-v1/01.jpg"
       ],
       "_counted": true
+    },
+    {
+      "id": "20261229-1000-special-20261229-1-784",
+      "slot_index": -1,
+      "slot_time": "2026-12-29T10:00:00-07:00",
+      "slot_hhmm": "10:00",
+      "format": "reel",
+      "idea_id": "special-20261229-1",
+      "pillar": "offer",
+      "words": {
+        "kicker": "fresh start",
+        "h1": "New year,",
+        "h2": "smooth start.",
+        "pairs": [
+          [
+            "New year,",
+            "smooth start."
+          ]
+        ],
+        "hook": "New year, smooth start.",
+        "slides": [
+          "New year, smooth start. Book your first wax of the year now - January spots fill up fast."
+        ],
+        "caption": "A fresh routine begins with a comfortable, professional experience in our Langley studio. January spots fill up fast for your first appointment of the year.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bcbeauty #esthetician #abbotsford",
+        "voiceover": "New year, smooth start. I'm ready to help you begin with a comfortable, professional experience. January spots fill up fast, so go ahead and reserve your time online whenever you're ready.",
+        "ai_text": true,
+        "palette": "champagne",
+        "layout": "luxe"
+      },
+      "seed": 836784,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-318b091810fa.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "champagne",
+          "scene": "holiday"
+        },
+        "palette": "champagne",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-318b091810fa.png"
+        ]
+      },
+      "created": "2026-12-19T00:13:40.873311-07:00",
+      "custom_idea": {
+        "id": "special-20261229-1",
+        "pillar": "offer",
+        "custom": true,
+        "brief": "New year, smooth start. Book your first wax of the year now - January spots fill up fast.",
+        "hook": "New year, smooth start. Book your first wax of the year now - January spots fill up fast.",
+        "slides": [
+          "New year, smooth start. Book your first wax of the year now - January spots fill up fast."
+        ],
+        "caption": "New year, smooth start. Book your first wax of the year now - January spots fill up fast.",
+        "headline": [
+          "New year,",
+          "smooth start."
+        ],
+        "scene": "A cozy, festive holiday spa scene: a warm crackling fireplace, twinkling fairy lights, fresh pine branches, a mug of hot spiced cider, soft knit blanket and candles. Warm, inviting and celebratory.",
+        "photo_path": null,
+        "kicker": null,
+        "photo": null,
+        "layout": "luxe",
+        "palette": null
+      },
+      "ai_likeness": false
     }
   ],
   "used_ideas": [
@@ -1394,10 +1465,15 @@
     {
       "palette": "lavender",
       "scene": "lotion"
+    },
+    {
+      "palette": "champagne",
+      "scene": "holiday"
     }
   ],
   "specials_done": [
-    "holiday-christmas-2026"
+    "holiday-christmas-2026",
+    "special-20261229-1"
   ],
   "dated_ideas": [],
   "idea_queue": [],
