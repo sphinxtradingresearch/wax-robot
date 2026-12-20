@@ -429,7 +429,8 @@
         "queue/20261217-0900-first-48-hours/01.jpg"
       ],
       "batch": "batch-202612100004",
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261210-0900-idea-20261209162737-949",
@@ -879,7 +880,8 @@
       "files": [
         "queue/20261217-0900-first-48-hours-v1/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261221-1830-hi-im",
