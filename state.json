@@ -1373,6 +1373,54 @@
       },
       "ai_likeness": false,
       "_counted": true
+    },
+    {
+      "id": "20261230-1200-fun-razor-replaced",
+      "slot_index": 1,
+      "slot_time": "2026-12-30T12:00:00-07:00",
+      "slot_hhmm": "12:00",
+      "format": "image",
+      "idea_id": "fun-razor-replaced",
+      "pillar": "fun",
+      "words": {
+        "kicker": "",
+        "h1": "My razor called. It says it feels replaced.",
+        "h2": "",
+        "pairs": [],
+        "hook": "My razor called. It says it feels replaced.",
+        "slides": [
+          "My razor called. It says it feels replaced."
+        ],
+        "voiceover": "My razor called. It says it feels replaced.",
+        "ai_text": false,
+        "caption": "My razor called. It says it feels replaced. 😄\n\nSend this to the friend who still shaves.\n\nCome try us out, what have you got to lose? Hair?™\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #selfcare #brazilianwax #mensgrooming",
+        "palette": "cream",
+        "layout": "funny"
+      },
+      "seed": 549263,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-cf91971344e7.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "cartoon"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-cf91971344e7.png"
+        ]
+      },
+      "created": "2026-12-20T00:16:59.617412-07:00",
+      "files": [
+        "queue/20261230-1200-fun-razor-replaced/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1385,7 +1433,8 @@
     "fun-smooth-man",
     "myth-thicker",
     "room-tour",
-    "ingrown-fixes"
+    "ingrown-fixes",
+    "fun-razor-replaced"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-16T15:51:51.040193-07:00",
