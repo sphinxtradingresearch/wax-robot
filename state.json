@@ -1429,6 +1429,67 @@
         "queue/20261230-1200-fun-razor-replaced/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20261231-0900-minute-by-minute",
+      "slot_index": 2,
+      "slot_time": "2026-12-31T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "minute-by-minute",
+      "pillar": "calm",
+      "words": {
+        "kicker": "transparent care",
+        "h1": "No surprises here,",
+        "h2": "just total ease.",
+        "pairs": [
+          [
+            "Clear skin chat,",
+            "meds reviewed."
+          ],
+          [
+            "Gentle prep,",
+            "thorough cleanse."
+          ]
+        ],
+        "hook": "No surprises here, just total ease from the moment you walk in.",
+        "slides": [
+          "Quick chat about your skin and any meds",
+          "Area cleansed and prepped",
+          "Warm wax on, smooth pull off, small sections",
+          "Tweezing for strays",
+          "Soothing finish and aftercare tips"
+        ],
+        "caption": "Autumn is a wonderful time to settle into a streamlined routine at my Langley studio. You can expect a comfortable, professional experience tailored entirely to your needs. Come try us out, what have you got to lose? Hair?™\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #ingrownhair #waxingsalon #bridalprep",
+        "voiceover": "So, you might be wondering what actually happens during your visit. We start with a quick chat about your skin and any medications, then I cleanse the area. It's just warm wax, smooth pulls in small sections, a little tweezing for strays, and a soothing finish with aftercare tips.",
+        "ai_text": true,
+        "palette": "noir",
+        "layout": "luxe"
+      },
+      "seed": 357693,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-7360baba9a29.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "noir",
+          "scene": "shoulder"
+        },
+        "palette": "noir",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-7360baba9a29.png"
+        ]
+      },
+      "created": "2026-12-21T00:45:19.402506-07:00",
+      "files": [
+        "queue/20261231-0900-minute-by-minute/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1442,7 +1503,8 @@
     "myth-thicker",
     "room-tour",
     "ingrown-fixes",
-    "fun-razor-replaced"
+    "fun-razor-replaced",
+    "minute-by-minute"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-16T15:51:51.040193-07:00",
@@ -1534,6 +1596,10 @@
     {
       "palette": "champagne",
       "scene": "holiday"
+    },
+    {
+      "palette": "noir",
+      "scene": "shoulder"
     }
   ],
   "specials_done": [
