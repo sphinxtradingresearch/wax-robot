@@ -300,7 +300,8 @@
       "ig_media_id": "18013256687785857",
       "published_at": "2026-12-14T21:00:49.761988-07:00",
       "permalink": "https://www.instagram.com/p/Dg9HxI2jYrn/",
-      "files_removed": true
+      "files_removed": true,
+      "stats": {}
     },
     {
       "id": "20261216-1200-room-tour",
@@ -367,7 +368,8 @@
       "ig_media_id": "18081354134757228",
       "published_at": "2026-12-16T12:03:30.534536-07:00",
       "permalink": "https://www.instagram.com/p/DhBT3jsj3Nm/",
-      "files_removed": true
+      "files_removed": true,
+      "stats": {}
     },
     {
       "id": "20261217-0900-first-48-hours",
@@ -823,7 +825,8 @@
       ],
       "ig_media_id": "18102254504120003",
       "published_at": "2026-12-20T20:09:48.779921-07:00",
-      "permalink": "https://www.instagram.com/p/DhMesxxjpt3/"
+      "permalink": "https://www.instagram.com/p/DhMesxxjpt3/",
+      "stats": {}
     },
     {
       "id": "20261217-0900-first-48-hours-v1",
@@ -1624,8 +1627,9 @@
       "20261228-1830-ingrown-fixes"
     ]
   },
-  "last_report": "2026-12-14T09:08:02.513313-07:00",
+  "last_report": "2026-12-21T08:08:34.473123-07:00",
   "followers_hist": [
-    301
+    301,
+    303
   ]
 }
