@@ -794,7 +794,7 @@
         "layout": "luxe"
       },
       "seed": 331103,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -817,7 +817,13 @@
         "queue/20261220-1930-does-brazilian-hurt/01.jpg"
       ],
       "batch": "batch-202612100004",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261220-1930-does-brazilian-hurt/01.jpg"
+      ],
+      "ig_media_id": "18102254504120003",
+      "published_at": "2026-12-20T20:09:48.779921-07:00",
+      "permalink": "https://www.instagram.com/p/DhMesxxjpt3/"
     },
     {
       "id": "20261217-0900-first-48-hours-v1",
