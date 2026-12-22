@@ -1499,6 +1499,79 @@
         "queue/20261231-0900-minute-by-minute/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20270101-1000-holiday-new-year-2027-62",
+      "slot_index": -1,
+      "slot_time": "2027-01-01T10:00:00-07:00",
+      "slot_hhmm": "10:00",
+      "format": "image",
+      "idea_id": "holiday-new-year-2027",
+      "pillar": "offer",
+      "words": {
+        "kicker": "Happy New Year",
+        "h1": "Happy New Year",
+        "h2": "Here's to a smooth start",
+        "pairs": [
+          [
+            "Wishing you",
+            "_a smooth year._"
+          ]
+        ],
+        "hook": "Wishing you a smooth year ahead.",
+        "slides": [
+          "Wishing you a smooth and wonderful New Year."
+        ],
+        "caption": "May your year ahead be filled with wonderful moments and seamless routines here in Langley. I look forward to welcoming you back for another comfortable, professional experience.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #fortlangley #walnutgrove #bridalprep",
+        "voiceover": "Happy New Year from the studio. I hope your year is off to a wonderful start, and I look forward to seeing you soon.",
+        "ai_text": true,
+        "palette": "champagne",
+        "layout": "greeting"
+      },
+      "seed": 382062,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-5e45b376ac68.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "champagne",
+          "scene": "holiday"
+        },
+        "palette": "champagne",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-5e45b376ac68.png"
+        ]
+      },
+      "created": "2026-12-22T00:30:47.299305-07:00",
+      "custom_idea": {
+        "id": "holiday-new-year-2027",
+        "pillar": "offer",
+        "custom": true,
+        "brief": "A short, warm Happy New Year greeting from the studio to clients and followers. No offers, no prices.",
+        "hook": "A short, warm Happy New Year greeting from the studio to clients and followers. No offers, no prices.",
+        "slides": [
+          "A short, warm Happy New Year greeting from the studio to clients and followers. No offers, no prices."
+        ],
+        "caption": "Happy New Year from all of us at The Wax Whisperer! Here's to a smooth start.",
+        "headline": [
+          "Happy New Year",
+          "Here's to a smooth start"
+        ],
+        "scene": "A festive spa still life with two glasses of champagne, gold confetti, a lit candle and neatly rolled white towels.",
+        "photo_path": null,
+        "kicker": null,
+        "photo": null,
+        "layout": "greeting",
+        "palette": "champagne"
+      },
+      "files": [
+        "queue/20270101-1000-holiday-new-year-2027-62/01.jpg"
+      ]
     }
   ],
   "used_ideas": [
@@ -1613,7 +1686,8 @@
   ],
   "specials_done": [
     "holiday-christmas-2026",
-    "special-20261229-1"
+    "special-20261229-1",
+    "holiday-new-year-2027"
   ],
   "dated_ideas": [],
   "idea_queue": [],
