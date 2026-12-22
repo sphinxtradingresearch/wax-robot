@@ -927,7 +927,7 @@
         "layout": "luxe"
       },
       "seed": 109054,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -950,7 +950,13 @@
         "queue/20261221-1830-hi-im/01.jpg"
       ],
       "batch": "batch-202612180026",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261221-1830-hi-im/01.jpg"
+      ],
+      "ig_media_id": "18137642818787279",
+      "published_at": "2026-12-21T20:09:13.484359-07:00",
+      "permalink": "https://www.instagram.com/p/DhPDbVPjQER/"
     },
     {
       "id": "20261223-1200-fun-smooth-man",
