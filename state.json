@@ -987,7 +987,7 @@
         "layout": "funny"
       },
       "seed": 630055,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1010,7 +1010,13 @@
         "queue/20261223-1200-fun-smooth-man/01.jpg"
       ],
       "batch": "batch-202612180026",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261223-1200-fun-smooth-man/01.jpg"
+      ],
+      "ig_media_id": "18002386212101217",
+      "published_at": "2026-12-23T12:14:20.507921-07:00",
+      "permalink": "https://www.instagram.com/p/DhTWrMHmOGl/"
     },
     {
       "id": "20261224-0900-myth-thicker",
