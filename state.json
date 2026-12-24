@@ -1585,6 +1585,65 @@
         "queue/20270101-1000-holiday-new-year-2027-62/01.jpg"
       ],
       "_counted": true
+    },
+    {
+      "id": "20270103-1930-why-i-started",
+      "slot_index": 3,
+      "slot_time": "2027-01-03T19:30:00-07:00",
+      "slot_hhmm": "19:30",
+      "format": "image",
+      "idea_id": "why-i-started",
+      "pillar": "meet",
+      "words": {
+        "kicker": "The studio story",
+        "h1": "Why I",
+        "h2": "chose waxing.",
+        "pairs": [
+          [
+            "Why I",
+            "chose waxing."
+          ],
+          [
+            "Confidence",
+            "first."
+          ]
+        ],
+        "hook": "Why I chose waxing.",
+        "slides": [
+          "I wanted people to leave feeling confident",
+          "Most people dread waxing",
+          "I make it comfortable, quick and kind"
+        ],
+        "caption": "The story behind the name always begins with the experience you deserve here in Langley. I wanted to change how people feel about hair removal by offering a comfortable, professional experience every single time.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #aldergrove #bcbeauty #smoothskin",
+        "voiceover": "Honestly, I started doing this because I wanted people to actually feel good when they left. Most people dread hair removal. I just wanted to make the whole experience comfortable, quick, and kind.",
+        "ai_text": true,
+        "palette": "terracotta",
+        "layout": "luxe"
+      },
+      "seed": 957925,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-b03b30651db2.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "terracotta",
+          "scene": "pot"
+        },
+        "palette": "terracotta",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-b03b30651db2.png"
+        ]
+      },
+      "created": "2026-12-24T00:30:48.867549-07:00",
+      "files": [
+        "queue/20270103-1930-why-i-started/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1599,7 +1658,8 @@
     "room-tour",
     "ingrown-fixes",
     "fun-razor-replaced",
-    "minute-by-minute"
+    "minute-by-minute",
+    "why-i-started"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-23T15:56:02.657125-07:00",
@@ -1696,6 +1756,10 @@
     {
       "palette": "noir",
       "scene": "shoulder"
+    },
+    {
+      "palette": "terracotta",
+      "scene": "pot"
     }
   ],
   "specials_done": [
