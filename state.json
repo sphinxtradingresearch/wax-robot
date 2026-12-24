@@ -1051,7 +1051,7 @@
         "layout": "luxe"
       },
       "seed": 936405,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1074,7 +1074,13 @@
         "queue/20261224-0900-myth-thicker/01.jpg"
       ],
       "batch": "batch-202612180026",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261224-0900-myth-thicker/01.jpg"
+      ],
+      "ig_media_id": "18137722540699763",
+      "published_at": "2026-12-24T09:03:58.951508-07:00",
+      "permalink": "https://www.instagram.com/p/DhVlr0Vie8K/"
     },
     {
       "id": "20261225-1000-holiday-christmas-2026-794",
