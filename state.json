@@ -1651,6 +1651,65 @@
         "queue/20270103-1930-why-i-started/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20270104-1830-room-tour",
+      "slot_index": 0,
+      "slot_time": "2027-01-04T18:30:00-07:00",
+      "slot_hhmm": "18:30",
+      "format": "image",
+      "idea_id": "room-tour",
+      "pillar": "results",
+      "words": {
+        "kicker": "Studio standards",
+        "h1": "Clean space,",
+        "h2": "true peace of mind.",
+        "pairs": [
+          [
+            "Clean space,",
+            "_true peace of mind._"
+          ],
+          [
+            "Fresh linens,",
+            "_every single client._"
+          ]
+        ],
+        "hook": "A clean space brings true peace of mind.",
+        "slides": [
+          "Clean, private, warm",
+          "Fresh linens every client",
+          "Single-use applicators - no double dipping"
+        ],
+        "caption": "Where the experience happens. Spotless, private and professional - hygiene is never optional here.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #bodywax #bridalprep #skincaretips",
+        "voiceover": "Welcome to my private studio here in Langley. Everything is meticulously prepped for your visit today. I use fresh linens for every single client, and single-use applicators only. Hygiene is simply never optional here.",
+        "ai_text": true,
+        "palette": "lavender",
+        "layout": "luxe"
+      },
+      "seed": 737412,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-4269546b08b3.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "lavender",
+          "scene": "room"
+        },
+        "palette": "lavender",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-4269546b08b3.png"
+        ]
+      },
+      "created": "2026-12-25T00:30:40.385852-07:00",
+      "files": [
+        "queue/20270104-1830-room-tour/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1666,7 +1725,8 @@
     "ingrown-fixes",
     "fun-razor-replaced",
     "minute-by-minute",
-    "why-i-started"
+    "why-i-started",
+    "room-tour"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-23T15:56:02.657125-07:00",
@@ -1767,6 +1827,10 @@
     {
       "palette": "terracotta",
       "scene": "pot"
+    },
+    {
+      "palette": "lavender",
+      "scene": "room"
     }
   ],
   "specials_done": [
