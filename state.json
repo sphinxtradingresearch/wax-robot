@@ -1112,7 +1112,7 @@
         "layout": "greeting"
       },
       "seed": 912794,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1155,7 +1155,13 @@
       "files": [
         "queue/20261225-1000-holiday-christmas-2026-794/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261225-1000-holiday-christmas-2026-794/01.jpg"
+      ],
+      "ig_media_id": "18104851775411975",
+      "published_at": "2026-12-25T10:52:47.064514-07:00",
+      "permalink": "https://www.instagram.com/p/DhYW7fHiWEQ/"
     },
     {
       "id": "20261227-1930-room-tour",
