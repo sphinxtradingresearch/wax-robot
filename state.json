@@ -1463,7 +1463,7 @@
       "files": [
         "queue/20261230-1200-fun-razor-replaced/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612270020"
     },
     {
       "id": "20261231-0900-minute-by-minute",
@@ -1524,7 +1524,7 @@
       "files": [
         "queue/20261231-0900-minute-by-minute/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612270020"
     },
     {
       "id": "20270101-1000-holiday-new-year-2027-62",
@@ -1657,7 +1657,7 @@
       "files": [
         "queue/20270103-1930-why-i-started/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612270020"
     },
     {
       "id": "20270104-1830-room-tour",
@@ -1716,7 +1716,55 @@
       "files": [
         "queue/20270104-1830-room-tour/01.jpg"
       ],
-      "unsent": true
+      "batch": "batch-202612270020"
+    },
+    {
+      "id": "20270106-1200-fun-fling",
+      "slot_index": 1,
+      "slot_time": "2027-01-06T12:00:00-07:00",
+      "slot_hhmm": "12:00",
+      "format": "image",
+      "idea_id": "fun-fling",
+      "pillar": "fun",
+      "words": {
+        "kicker": "",
+        "h1": "Shaving is a fling. Waxing is a relationship.",
+        "h2": "",
+        "pairs": [],
+        "hook": "Shaving is a fling. Waxing is a relationship.",
+        "slides": [
+          "Shaving is a fling. Waxing is a relationship."
+        ],
+        "voiceover": "Shaving is a fling. Waxing is a relationship.",
+        "ai_text": false,
+        "caption": "Shaving is a fling. Waxing is a relationship. 😄\n\nSend this to the friend who still shaves.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #ingrownhair #surreybc #fortlangley",
+        "palette": "cream",
+        "layout": "funny"
+      },
+      "seed": 755490,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-8888950ec64e.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "cartoon"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-8888950ec64e.png"
+        ]
+      },
+      "created": "2026-12-27T00:20:54.097782-07:00",
+      "files": [
+        "queue/20270106-1200-fun-fling/01.jpg"
+      ],
+      "batch": "batch-202612270020"
     }
   ],
   "used_ideas": [
@@ -1733,7 +1781,8 @@
     "fun-razor-replaced",
     "minute-by-minute",
     "why-i-started",
-    "room-tour"
+    "room-tour",
+    "fun-fling"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-23T15:56:02.657125-07:00",
@@ -1861,6 +1910,13 @@
       "20261224-0900-myth-thicker",
       "20261227-1930-room-tour",
       "20261228-1830-ingrown-fixes"
+    ],
+    "batch-202612270020": [
+      "20261230-1200-fun-razor-replaced",
+      "20261231-0900-minute-by-minute",
+      "20270103-1930-why-i-started",
+      "20270104-1830-room-tour",
+      "20270106-1200-fun-fling"
     ]
   },
   "last_report": "2026-12-21T08:08:34.473123-07:00",
