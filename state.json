@@ -1,5 +1,5 @@
 {
-  "approved_count": 11,
+  "approved_count": 16,
   "decisions": [
     {
       "post": "20261210-0900-idea-20261209153136-411",
@@ -95,6 +95,31 @@
       "post": "20270101-1000-holiday-new-year-2027-62",
       "action": "a",
       "at": "2026-12-22T08:05:39.765482-07:00"
+    },
+    {
+      "post": "20261230-1200-fun-razor-replaced",
+      "action": "a",
+      "at": "2026-12-27T10:48:12.624494-07:00"
+    },
+    {
+      "post": "20261231-0900-minute-by-minute",
+      "action": "a",
+      "at": "2026-12-27T10:48:12.624494-07:00"
+    },
+    {
+      "post": "20270103-1930-why-i-started",
+      "action": "a",
+      "at": "2026-12-27T10:48:12.624494-07:00"
+    },
+    {
+      "post": "20270104-1830-room-tour",
+      "action": "a",
+      "at": "2026-12-27T10:48:12.624494-07:00"
+    },
+    {
+      "post": "20270106-1200-fun-fling",
+      "action": "a",
+      "at": "2026-12-27T10:48:12.624494-07:00"
     }
   ],
   "mode": "approval",
@@ -1442,7 +1467,7 @@
         "layout": "funny"
       },
       "seed": 549263,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1464,7 +1489,8 @@
       "files": [
         "queue/20261230-1200-fun-razor-replaced/01.jpg"
       ],
-      "batch": "batch-202612270020"
+      "batch": "batch-202612270020",
+      "_counted": true
     },
     {
       "id": "20261231-0900-minute-by-minute",
@@ -1503,7 +1529,7 @@
         "layout": "luxe"
       },
       "seed": 357693,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1525,7 +1551,8 @@
       "files": [
         "queue/20261231-0900-minute-by-minute/01.jpg"
       ],
-      "batch": "batch-202612270020"
+      "batch": "batch-202612270020",
+      "_counted": true
     },
     {
       "id": "20270101-1000-holiday-new-year-2027-62",
@@ -1636,7 +1663,7 @@
         "layout": "luxe"
       },
       "seed": 957925,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1658,7 +1685,8 @@
       "files": [
         "queue/20270103-1930-why-i-started/01.jpg"
       ],
-      "batch": "batch-202612270020"
+      "batch": "batch-202612270020",
+      "_counted": true
     },
     {
       "id": "20270104-1830-room-tour",
@@ -1695,7 +1723,7 @@
         "layout": "luxe"
       },
       "seed": 737412,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1717,7 +1745,8 @@
       "files": [
         "queue/20270104-1830-room-tour/01.jpg"
       ],
-      "batch": "batch-202612270020"
+      "batch": "batch-202612270020",
+      "_counted": true
     },
     {
       "id": "20270106-1200-fun-fling",
@@ -1743,7 +1772,7 @@
         "layout": "funny"
       },
       "seed": 755490,
-      "status": "pending",
+      "status": "approved",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1765,7 +1794,8 @@
       "files": [
         "queue/20270106-1200-fun-fling/01.jpg"
       ],
-      "batch": "batch-202612270020"
+      "batch": "batch-202612270020",
+      "_counted": true
     }
   ],
   "used_ideas": [
@@ -1830,7 +1860,12 @@
     "<6b257594.62581374.2392f9.47d5@mx.google.com>",
     "<CAJnB3bKPKhuePackq6DUhq_xuFWOhYpPYGamNY=Rk+AvZORu6w@mail.gmail.com>",
     "<CAJnB3b+-hXVDfrJwsqT9=O239iAJPRqXxs+Sco4UzazWsjFJHA@mail.gmail.com>",
-    "<CAJnB3bK7yunaF2B4b+j-5JuaDDSMreXFh3eCxtOwsE3EO_U81A@mail.gmail.com>"
+    "<CAJnB3bK7yunaF2B4b+j-5JuaDDSMreXFh3eCxtOwsE3EO_U81A@mail.gmail.com>",
+    "<CAJnB3bLBr5RdMkxAfGYi+MVgCTSiDp8AqaZU-7QtnP6-=uAZRg@mail.gmail.com>",
+    "<CAJnB3b+7rwYqzsuU6=Vb=xFSviFEDeSfW=ZLEaa4HK25pCRytA@mail.gmail.com>",
+    "<CAJnB3bJvtTdYmG+7SZE088N0OTWRFbbAk54Y4LA3n2B8_Zsu1A@mail.gmail.com>",
+    "<CAJnB3bJhBLFkmh3qupqhrZkRyutrzN+4of6xNfjS9xYov7ksdQ@mail.gmail.com>",
+    "<CAJnB3b+5MbVOuS4oFLj-JV9ek9fbSzjBKZWJEFOM9xvFSrazEw@mail.gmail.com>"
   ],
   "style_hist": [
     {
