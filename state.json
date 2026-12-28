@@ -1802,6 +1802,66 @@
       ],
       "batch": "batch-202612270020",
       "_counted": true
+    },
+    {
+      "id": "20270107-0900-wax-vs-shave-vs-laser",
+      "slot_index": 2,
+      "slot_time": "2027-01-07T09:00:00-07:00",
+      "slot_hhmm": "09:00",
+      "format": "image",
+      "idea_id": "wax-vs-shave-vs-laser",
+      "pillar": "calm",
+      "words": {
+        "kicker": "hair removal guide",
+        "h1": "Navigating your options,",
+        "h2": "made simple.",
+        "pairs": [
+          [
+            "Shave",
+            "1-3 days smooth"
+          ],
+          [
+            "Wax",
+            "3-6 weeks smooth"
+          ]
+        ],
+        "hook": "Navigating your options, made simple.",
+        "slides": [
+          "Shave: 1-3 days smooth, quick, stubble returns fast.",
+          "Wax: about 3-6 weeks smooth, softer regrowth.",
+          "Laser: long-term reduction, several sessions.",
+          "Waxing works on all hair colours."
+        ],
+        "caption": "Choosing the right method comes down to what fits your routine. Here is a straightforward comparison to help you decide. Clients in Langley trust The Wax Whisperer for a comfortable, professional experience every time.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #waxingsalon #esthetician #bcbeauty",
+        "voiceover": "Honestly, choosing how to remove hair can feel a bit overwhelming. Whether you're shaving for speed, waxing for longevity, or looking at laser for reduction, each method offers something different. And yes, waxing works on all hair colours.",
+        "ai_text": true,
+        "palette": "champagne",
+        "layout": "luxe"
+      },
+      "seed": 193064,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-7443d511364c.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "champagne",
+          "scene": "smooth"
+        },
+        "palette": "champagne",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-7443d511364c.png"
+        ]
+      },
+      "created": "2026-12-28T00:54:02.242843-07:00",
+      "files": [
+        "queue/20270107-0900-wax-vs-shave-vs-laser/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1819,7 +1879,8 @@
     "minute-by-minute",
     "why-i-started",
     "room-tour",
-    "fun-fling"
+    "fun-fling",
+    "wax-vs-shave-vs-laser"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-23T15:56:02.657125-07:00",
@@ -1929,6 +1990,10 @@
     {
       "palette": "lavender",
       "scene": "room"
+    },
+    {
+      "palette": "champagne",
+      "scene": "smooth"
     }
   ],
   "specials_done": [
