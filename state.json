@@ -988,7 +988,8 @@
       "ig_media_id": "18137642818787279",
       "published_at": "2026-12-21T20:09:13.484359-07:00",
       "permalink": "https://www.instagram.com/p/DhPDbVPjQER/",
-      "files_removed": true
+      "files_removed": true,
+      "stats": {}
     },
     {
       "id": "20261223-1200-fun-smooth-man",
@@ -1044,7 +1045,8 @@
       "ig_media_id": "18002386212101217",
       "published_at": "2026-12-23T12:14:20.507921-07:00",
       "permalink": "https://www.instagram.com/p/DhTWrMHmOGl/",
-      "files_removed": true
+      "files_removed": true,
+      "stats": {}
     },
     {
       "id": "20261224-0900-myth-thicker",
@@ -1108,7 +1110,8 @@
       "ig_media_id": "18137722540699763",
       "published_at": "2026-12-24T09:03:58.951508-07:00",
       "permalink": "https://www.instagram.com/p/DhVlr0Vie8K/",
-      "files_removed": true
+      "files_removed": true,
+      "stats": {}
     },
     {
       "id": "20261225-1000-holiday-christmas-2026-794",
@@ -1188,7 +1191,8 @@
       ],
       "ig_media_id": "18104851775411975",
       "published_at": "2026-12-25T10:52:47.064514-07:00",
-      "permalink": "https://www.instagram.com/p/DhYW7fHiWEQ/"
+      "permalink": "https://www.instagram.com/p/DhYW7fHiWEQ/",
+      "stats": {}
     },
     {
       "id": "20261227-1930-room-tour",
@@ -1254,7 +1258,8 @@
       ],
       "ig_media_id": "18040390424665936",
       "published_at": "2026-12-27T20:07:34.762152-07:00",
-      "permalink": "https://www.instagram.com/p/DhegAgxFSz-/"
+      "permalink": "https://www.instagram.com/p/DhegAgxFSz-/",
+      "stats": {}
     },
     {
       "id": "20261228-1830-ingrown-fixes",
@@ -2026,9 +2031,10 @@
       "20270106-1200-fun-fling"
     ]
   },
-  "last_report": "2026-12-21T08:08:34.473123-07:00",
+  "last_report": "2026-12-28T08:08:21.142227-07:00",
   "followers_hist": [
     301,
-    303
+    303,
+    306
   ]
 }
