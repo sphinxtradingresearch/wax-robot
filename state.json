@@ -1479,7 +1479,7 @@
         "layout": "funny"
       },
       "seed": 549263,
-      "status": "approved",
+      "status": "published",
       "errors": 0,
       "style": "luxe",
       "media": {
@@ -1502,7 +1502,13 @@
         "queue/20261230-1200-fun-razor-replaced/01.jpg"
       ],
       "batch": "batch-202612270020",
-      "_counted": true
+      "_counted": true,
+      "site_files": [
+        "20261230-1200-fun-razor-replaced/01.jpg"
+      ],
+      "ig_media_id": "18029428454953583",
+      "published_at": "2026-12-30T12:13:55.995895-07:00",
+      "permalink": "https://www.instagram.com/p/DhlYMLLCVWr/"
     },
     {
       "id": "20261231-0900-minute-by-minute",
