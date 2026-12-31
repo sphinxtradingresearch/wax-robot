@@ -1875,6 +1875,54 @@
         "queue/20270107-0900-wax-vs-shave-vs-laser/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20270110-1930-fun-pain-tolerance",
+      "slot_index": 3,
+      "slot_time": "2027-01-10T19:30:00-07:00",
+      "slot_hhmm": "19:30",
+      "format": "image",
+      "idea_id": "fun-pain-tolerance",
+      "pillar": "fun",
+      "words": {
+        "kicker": "",
+        "h1": "Me: “I have a really high pain tolerance.” Also me:",
+        "h2": "",
+        "pairs": [],
+        "hook": "Me: “I have a really high pain tolerance.” Also me:",
+        "slides": [
+          "Me: “I have a really high pain tolerance.” Also me:"
+        ],
+        "voiceover": "Me: “I have a really high pain tolerance.” Also me:",
+        "ai_text": false,
+        "caption": "Me: “I have a really high pain tolerance.” Also me: 😄\n\nSend this to the friend who still shaves.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #waxingsalon #bodywax #browwax",
+        "palette": "cream",
+        "layout": "funny"
+      },
+      "seed": 975446,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-3d13c64c87c1.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "cream",
+          "scene": "cartoon"
+        },
+        "palette": "cream",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-3d13c64c87c1.png"
+        ]
+      },
+      "created": "2026-12-31T00:34:56.243988-07:00",
+      "files": [
+        "queue/20270110-1930-fun-pain-tolerance/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1893,7 +1941,8 @@
     "why-i-started",
     "room-tour",
     "fun-fling",
-    "wax-vs-shave-vs-laser"
+    "wax-vs-shave-vs-laser",
+    "fun-pain-tolerance"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-30T15:56:06.435938-07:00",
