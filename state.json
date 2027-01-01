@@ -1321,7 +1321,8 @@
         "queue/20261228-1830-ingrown-fixes/01.jpg"
       ],
       "batch": "batch-202612180026",
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261228-1830-ingrown-fixes-v1",
@@ -1382,7 +1383,8 @@
       "files": [
         "queue/20261228-1830-ingrown-fixes-v1/01.jpg"
       ],
-      "_counted": true
+      "_counted": true,
+      "files_removed": true
     },
     {
       "id": "20261229-1000-special-20261229-1-784",
