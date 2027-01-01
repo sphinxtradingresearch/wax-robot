@@ -1931,6 +1931,66 @@
         "queue/20270110-1930-fun-pain-tolerance/01.jpg"
       ],
       "unsent": true
+    },
+    {
+      "id": "20270111-1830-guys-welcome",
+      "slot_index": 0,
+      "slot_time": "2027-01-11T18:30:00-07:00",
+      "slot_hhmm": "18:30",
+      "format": "image",
+      "idea_id": "guys-welcome",
+      "pillar": "calm",
+      "words": {
+        "kicker": "The men's menu",
+        "h1": "Plenty of guys",
+        "h2": "choose a smoother experience.",
+        "pairs": [
+          [
+            "Back and chest,",
+            "expertly treated."
+          ],
+          [
+            "Private rooms,",
+            "zero judgement."
+          ]
+        ],
+        "hook": "Plenty of guys choose a smoother experience.",
+        "slides": [
+          "Back, chest, shoulders, brows",
+          "Private room, zero judgement",
+          "Lasts weeks, not days",
+          "Book the men's menu online"
+        ],
+        "caption": "Back, chest, brows - book it and forget the razor.\n\n📅 Book online anytime: tap the booking link in our bio\n📍 Langley, BC\n.\n#waxing #langley #langleybc #langleywaxing #fraservalley #abbotsford #brazilianwax #bcbeauty",
+        "voiceover": "Honestly, plenty of guys wax. You get a private room, zero judgement, and results that last for weeks instead of days. Just book the men's menu online.",
+        "ai_text": true,
+        "palette": "mocha",
+        "layout": "luxe"
+      },
+      "seed": 900727,
+      "status": "pending",
+      "errors": 0,
+      "style": "luxe",
+      "media": {
+        "photo": "photos/_auto/gemini-1ce153eee07b.png",
+        "clip": null,
+        "music": null,
+        "source": "gemini",
+        "style": {
+          "palette": "mocha",
+          "scene": "back"
+        },
+        "palette": "mocha",
+        "ai_images": true,
+        "photos": [
+          "photos/_auto/gemini-1ce153eee07b.png"
+        ]
+      },
+      "created": "2027-01-01T00:41:28.465218-07:00",
+      "files": [
+        "queue/20270111-1830-guys-welcome/01.jpg"
+      ],
+      "unsent": true
     }
   ],
   "used_ideas": [
@@ -1950,7 +2010,8 @@
     "room-tour",
     "fun-fling",
     "wax-vs-shave-vs-laser",
-    "fun-pain-tolerance"
+    "fun-pain-tolerance",
+    "guys-welcome"
   ],
   "slot_overrides": {},
   "last_learn": "2026-12-30T15:56:06.435938-07:00",
@@ -2066,6 +2127,10 @@
     {
       "palette": "champagne",
       "scene": "smooth"
+    },
+    {
+      "palette": "mocha",
+      "scene": "back"
     }
   ],
   "specials_done": [
